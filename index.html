@@ -1,0 +1,2723 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>শাহজালাল ডায়াগনস্টিক সেন্টার — এমপ্লয়ি ম্যানেজমেন্ট (v24)</title>
+  <style>
+    :root {
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-soft: #ecfdf5;
+      --bg: #eef2ff;
+      --bg-grad: linear-gradient(135deg, #e8f1fb 0%, #eef2ff 52%, #f4f7fe 100%);
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbe4f0;
+      --green: #059669;
+      --blue: #0284c7;
+      --amber: #d97706;
+      --red: #e11d48;
+      --purple: #7c3aed;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: "Hind Siliguri", "Noto Sans Bengali", "Segoe UI", system-ui, Arial, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .hidden { display: none !important; }
+
+    #bootErrorBanner {
+      position: fixed; inset: 16px; z-index: 9999; background: #fff1f2; border: 2px solid #fda4af;
+      border-radius: 16px; padding: 20px; max-width: 740px; margin: auto; height: fit-content;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid transparent;
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s ease;
+      text-decoration: none; white-space: nowrap; font-family: inherit;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-dark { background: #1e293b; color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .form-control {
+      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 13px; background: #fff; color: var(--text); font-family: inherit;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14); }
+    .form-group { margin-bottom: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      font-size: 12px; font-weight: 700; font-family: inherit;
+    }
+
+    .brand-logo-box {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #ffffff; border: 1px solid #d1fae5; border-radius: 12px;
+      padding: 5px 8px; box-shadow: 0 2px 8px rgba(4, 120, 87, 0.08); flex-shrink: 0;
+    }
+    .brand-logo-box svg, .brand-logo-box img { height: 40px; width: auto; max-width: 165px; object-fit: contain; display: block; }
+    .brand-row { display: flex; flex-direction: row; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 0; }
+    .brand-copy { min-width: 0; }
+    .brand-copy-title { font-size: 15px; font-weight: 800; color: var(--primary-dark); line-height: 1.25; }
+    .brand-copy-sub { font-size: 11px; color: var(--muted); line-height: 1.3; }
+
+    .login-wrap {
+      min-height: 100vh; display: flex; flex-direction: column;
+      background: linear-gradient(135deg, #047857 0%, #059669 48%, #0f766e 100%);
+    }
+    .login-topbar {
+      width: 100%; background: #ffffff; border-bottom: 1px solid #d1fae5;
+      padding: 10px 20px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .login-center { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+    .login-card {
+      width: 100%; max-width: 430px; background: #ffffff; border-radius: 20px;
+      padding: 28px; box-shadow: 0 25px 60px rgba(15, 23, 42, 0.28);
+    }
+
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 300px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-right: 1px solid var(--border); display: flex; flex-direction: column;
+      position: sticky; top: 0; height: 100vh; flex-shrink: 0; z-index: 40;
+    }
+    .sidebar-brand { padding: 12px 14px; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, var(--primary-soft), #ffffff); }
+    .sidebar-brand .brand-logo-box svg, .sidebar-brand .brand-logo-box img { height: 34px; max-width: 122px; }
+    .sidebar-brand .brand-copy-title { font-size: 13px; white-space: nowrap; }
+    .sidebar-brand .brand-copy-sub { font-size: 10.5px; white-space: nowrap; }
+    .sidebar-nav { padding: 12px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 10px; border: none; background: transparent;
+      color: #334155; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left; font-family: inherit;
+    }
+    .nav-btn:hover { background: #e8f1fb; }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+    .sidebar-footer { padding: 12px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+
+    .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 30; flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); background: #f8fafc; color: #334155;
+    }
+    .pill-live { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+    .content { padding: 20px; max-width: 1480px; width: 100%; margin: 0 auto; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card-title { font-size: 16px; font-weight: 800; color: var(--text); }
+    .card-sub { font-size: 12px; color: var(--muted); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--primary-dark); margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+
+    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-green { background: #d1fae5; color: #065f46; }
+    .b-blue { background: #e0f2fe; color: #075985; }
+    .b-amber { background: #fef3c7; color: #92400e; }
+    .b-red { background: #ffe4e6; color: #9f1239; }
+    .b-purple { background: #ede9fe; color: #5b21b6; }
+    .b-gray { background: #f1f5f9; color: #334155; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: #f8fafc; font-weight: 800; color: #334155; white-space: nowrap; }
+
+    .avatar {
+      width: 42px; height: 42px; border-radius: 10px; object-fit: cover;
+      background: var(--primary-soft); color: var(--primary-dark);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; flex-shrink: 0;
+    }
+    .avatar-1in { width: 1in; height: 1in; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 26px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
+
+    .shift-box { min-width: 136px; padding: 6px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; }
+    .shift-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-bottom: 5px; }
+    .s-btn {
+      padding: 4px 0; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff;
+      font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .s-btn.active-P { background: #059669; color: #fff; border-color: #059669; }
+    .s-btn.active-PL { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .s-btn.active-NPL { background: #e11d48; color: #fff; border-color: #e11d48; }
+    .s-btn.active-A { background: #d97706; color: #fff; border-color: #d97706; }
+    .shift-min {
+      width: 100%; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 11px; text-align: center; background: #fff; font-weight: 700;
+    }
+
+    /* Individual Shift Config Modal Cards */
+    .shift-cfg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .shift-cfg-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc; }
+    .shift-cfg-card.active { border-color: var(--primary); background: #ecfdf5; }
+    .shift-cfg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 800; font-size: 13px; }
+    .shift-cfg-times { display: flex; gap: 6px; align-items: center; }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 100; overflow-y: auto;
+    }
+    .modal-card {
+      width: 100%; max-width: 960px; max-height: 92vh; background: #fff;
+      border-radius: 18px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+    }
+    .modal-card.modal-sm { max-width: 560px; }
+    .modal-head {
+      padding: 14px 18px; background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+      color: #fff; display: flex; align-items: center; justify-content: space-between; font-weight: 800;
+    }
+    .modal-body { padding: 18px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; background: #f8fafc;
+    }
+
+    .cv-sheet {
+      width: 100%; max-width: 210mm; margin: 0 auto; background: #fff;
+      border: 1px solid #cbd5e1; border-radius: 10px; padding: 14mm; color: #0f172a;
+    }
+    .cv-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+      border-bottom: 2px solid var(--primary); padding-bottom: 12px; margin-bottom: 14px;
+    }
+    .cv-sec {
+      font-size: 13px; font-weight: 800; color: var(--primary-dark);
+      background: var(--primary-soft); border-left: 4px solid var(--primary);
+      padding: 6px 10px; border-radius: 6px; margin: 12px 0 8px;
+    }
+    .cv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 14px; font-size: 13px; }
+
+    .custom-salary-panel {
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 42%);
+      border: 1px solid #a7f3d0; border-radius: 14px; padding: 16px; margin-bottom: 16px;
+    }
+    .toggle-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .chip-toggle {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+      border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
+      font-size: 12px; font-weight: 700; color: #334155; cursor: pointer;
+    }
+    .chip-toggle input { accent-color: var(--primary); }
+    .custom-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .custom-stat { background: #fff; border: 1px solid #d1fae5; border-radius: 10px; padding: 10px 12px; }
+    .inline-override-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;
+      margin: 0 0 14px; padding: 12px; background: #f0fdf4;
+      border: 1px dashed #6ee7b7; border-radius: 12px;
+    }
+    .inline-override-box { background: #fff; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px; }
+    .inline-override-fields { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 6px; margin-top: 6px; }
+
+    #toastContainer { position: fixed; right: 16px; bottom: 16px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 11px 15px; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); }
+    .toast-ok { background: #065f46; }
+    .toast-err { background: #9f1239; }
+
+    .mobile-only { display: none; }
+    .sidebar-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 35; }
+    @media (max-width: 900px) {
+      .mobile-only { display: inline-flex; }
+      .sidebar { position: fixed; left: -320px; transition: 0.2s ease; }
+      .sidebar.open { left: 0; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }
+      .cv-grid, .inline-override-fields { grid-template-columns: 1fr; }
+      .sidebar-brand .brand-copy-title, .sidebar-brand .brand-copy-sub { white-space: normal; }
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #printModal, #printModal * { visibility: visible !important; }
+      #printModal { position: static !important; background: #fff !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+      .modal-card { max-height: none !important; box-shadow: none !important; border: none !important; }
+      .cv-sheet { border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="bootErrorBanner" class="hidden">
+    <h3 style="color:#9f1239; font-size:18px; margin-bottom:6px;">সফটওয়্যার চালু করতে সমস্যা হয়েছে</h3>
+    <p id="bootErrorText" style="font-size:13px; color:#334155; margin-bottom:12px;"></p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" id="bootRecoverSnapBtn" class="btn btn-primary btn-sm">স্ন্যাপশট থেকে রিকভার করুন</button>
+      <button type="button" id="bootSafeResetBtn" class="btn btn-danger btn-sm">নিরাপদ রিসেট (ডিফল্ট ডেটা)</button>
+      <button type="button" id="bootReloadBtn" class="btn btn-outline btn-sm">রিলোড</button>
+    </div>
+  </div>
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-topbar">
+      <div class="brand-row">
+        <span class="sdc-logo-slot" data-logo-size="login"></span>
+        <div class="brand-copy">
+          <div class="brand-copy-title">শাহজালাল ডায়াগনস্টিক সেন্টার</div>
+          <div class="brand-copy-sub">বটেরতল পয়েন্ট, জগন্নাথপুর, সুনামগঞ্জ • v24</div>
+        </div>
+      </div>
+      <span class="pill">অফলাইন / অনলাইন করাপশন-প্রুফ EMS</span>
+    </div>
+
+    <div class="login-center">
+      <div class="login-card">
+        <div style="text-align:center; margin-bottom:18px;">
+          <h2 style="font-size:20px; font-weight:800; color:var(--primary-dark);">অ্যাডমিন / স্টাফ লগইন</h2>
+          <p style="font-size:12px; color:var(--muted); margin-top:2px;">ডিফল্ট: <b>admin</b> / পাসওয়ার্ড: <b>admin123</b></p>
+        </div>
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" for="loginUser">ইউজারনেম</label>
+            <input id="loginUser" class="form-control" value="admin" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPass">পাসওয়ার্ড</label>
+            <div class="pw-wrap">
+              <input id="loginPass" type="password" class="form-control" value="admin123" required autocomplete="current-password" />
+              <button type="button" id="toggleLoginPw" class="pw-toggle">দেখুন</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:11px; font-size:14px;">লগইন করুন</button>
+          <p id="loginError" style="color:var(--red); font-size:12px; margin-top:8px; text-align:center; font-weight:700;"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="appShell" class="app-shell hidden">
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-row">
+          <span class="sdc-logo-slot" data-logo-size="sidebar"></span>
+          <div class="brand-copy">
+            <div class="brand-copy-title">শাহজালাল ডায়াগনস্টিক</div>
+            <div class="brand-copy-sub">বটেরতল পয়েন্ট, জগন্নাথপুর • v24</div>
+          </div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-tab="dashboard">ড্যাশবোর্ড</button>
+        <button class="nav-btn" data-tab="employees">কর্মচারী তালিকা <span id="empCountBadge" class="badge b-green">0</span></button>
+        <button class="nav-btn" data-tab="attendance">দৈনিক উপস্থিতি (৫ শিফট + OT)</button>
+        <button class="nav-btn" data-tab="payroll">বেতন, ভাতা ও পেরোল</button>
+        <button class="nav-btn" data-tab="notices">নোটিশ ও ছুটি</button>
+        <button class="nav-btn" data-tab="users">ইউজার ও পারমিশন</button>
+        <button class="nav-btn" data-tab="settings">সেটিংস ও ব্যাকআপ</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="sidebarLogoutBtn" class="btn btn-danger btn-sm" style="width:100%; margin-bottom:8px;">লগআউট করুন</button>
+        <div id="storageInfoText">স্টোরেজ: v24 করাপশন-প্রুফ</div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="btn btn-outline btn-sm mobile-only">মেনু</button>
+          <div>
+            <div id="pageTitle" style="font-size:17px; font-weight:800;">ড্যাশবোর্ড</div>
+            <div id="todayLabel" style="font-size:11px; color:var(--muted);"></div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="cloudSyncPill" class="pill">Offline / Local</span>
+          <span id="currentUserPill" class="pill">Admin</span>
+          <button id="topAddEmpBtn" class="btn btn-primary btn-sm">+ নতুন কর্মচারী</button>
+          <button id="topLogoutBtn" class="btn btn-danger btn-sm">লগআউট</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. Dashboard -->
+        <section id="tab-dashboard" class="tab-panel">
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">মোট কর্মচারী</div><div id="kpiEmpCount" class="kpi-val">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">মাসিক মূল বেতন</div><div id="kpiBaseSalary" class="kpi-val">৳0</div></div>
+            <div class="kpi-card"><div class="kpi-label">ভাতা ও বোনাস</div><div id="kpiAllowances" class="kpi-val">৳0</div></div>
+            <div class="kpi-card"><div class="kpi-label">মাসিক ওভারটাইম আয়</div><div id="kpiOvertime" class="kpi-val" style="color:var(--purple);">৳0</div></div>
+            <div class="kpi-card"><div class="kpi-label">মাসিক নিট প্রদেয়</div><div id="kpiNetSalary" class="kpi-val">৳0</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">ম্যানেজমেন্ট রিপোর্ট (সংক্ষিপ্ত শিফট ও ওভারটাইমসহ)</div>
+                <div class="card-sub">দৈনিক, মাসিক ও বাৎসরিক রিপোর্ট — A4 PDF, Word (.doc), CSV, WhatsApp ও Email</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="dashReportPdfBtn" class="btn btn-dark btn-sm">দৈনিক PDF</button>
+                <button id="dashMonthlyPdfBtn" class="btn btn-primary btn-sm">মাসিক PDF</button>
+                <button id="dashYearlyPdfBtn" class="btn btn-blue btn-sm">বাৎসরিক PDF</button>
+                <button id="dashReportWordBtn" class="btn btn-outline btn-sm">Word (.doc)</button>
+                <button id="dashReportCsvBtn" class="btn btn-outline btn-sm">CSV</button>
+                <button id="dashReportWaBtn" class="btn btn-green btn-sm">WhatsApp</button>
+                <button id="dashReportEmailBtn" class="btn btn-outline btn-sm">Email</button>
+              </div>
+            </div>
+            <div id="deptSummaryGrid" class="form-grid"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">আজকের উপস্থিতি, লেইট / এবসেন্ট ও ওভারটাইম (সংক্ষিপ্ত)</div>
+              <button id="dashGoAttBtn" class="btn btn-outline btn-sm">উপস্থিতি খুলুন</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>কর্মচারী</th><th>বিভাগ</th><th>উপস্থিতি / লেইট / এবসেন্ট (সংক্ষিপ্ত)</th><th>ওভারটাইম (OT)</th><th style="text-align:right;">কর্তন</th></tr>
+                </thead>
+                <tbody id="dashAttSummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Employees -->
+        <section id="tab-employees" class="tab-panel hidden">
+          <div class="card">
+            <div class="card-head">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
+                <input id="empSearch" class="form-control" style="max-width:260px;" placeholder="নাম, পদবি, মোবাইল বা ইমেইল খুঁজুন..." />
+                <select id="empDeptFilter" class="form-control" style="max-width:220px;"></select>
+              </div>
+              <button id="empTabAddBtn" class="btn btn-primary btn-sm">+ নতুন কর্মচারী যোগ করুন</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>কর্মচারী (১"×১" ছবি)</th><th>বিভাগ</th><th>মোবাইল / ইমেইল / ঠিকানা</th><th>যোগদান</th>
+                    <th>মূল বেতন</th><th>মাসিক ভাতা</th><th>শিফট</th><th>স্ট্যাটাস</th><th style="text-align:right;">অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="empTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Daily Attendance (5 Shifts + Overtime) -->
+        <section id="tab-attendance" class="tab-panel hidden">
+          <div class="card">
+            <div class="card-head">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <label class="form-label" style="margin:0;">তারিখ:</label>
+                <input type="date" id="attDate" class="form-control" style="width:auto;" />
+                <span class="pill">প্রত্যেক কর্মীর নিজস্ব শিফট টাইম অনুযায়ী হিসাব</span>
+                <span class="pill" style="background:#ede9fe;color:#5b21b6;border-color:#ddd6fe;">OT রেট: <b id="attOtRateBadge">1.0x</b></span>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="markAllPBtn" class="btn btn-green btn-sm">সকলকে উপস্থিত (P)</button>
+                <button id="attReportPdfBtn" class="btn btn-dark btn-sm">দৈনিক রিপোর্ট PDF</button>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+              P = উপস্থিত • PL = অনুমোদিত ছুটি • NPL = অননুমোদিত অনুপস্থিতি (অটো কর্তন) • A = এবসেন্ট (অটো কর্তন) • প্রতিটি শিফটের লেইট/এবসেন্ট মিনিট স্বয়ংক্রিয়ভাবে <b>মোট এবসেন্ট মিঃ</b> কলামে যোগ হবে • ওভারটাইম (OT) মিনিট কর্মীর নিজস্ব ডিউটি ঘণ্টার রেট অনুযায়ী হিসাব হবে।
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>কর্মচারী</th>
+                    <th>শিফট ১</th>
+                    <th>শিফট ২</th>
+                    <th>শিফট ৩</th>
+                    <th>শিফট ৪</th>
+                    <th>শিফট ৫</th>
+                    <th>মোট এবসেন্ট মিঃ<br/><small>(অটো যোগ)</small></th>
+                    <th>ওভারটাইম (OT মিঃ)</th>
+                    <th style="text-align:right;">আজ / মাসের কর্তন ও OT</th>
+                  </tr>
+                </thead>
+                <tbody id="attTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Payroll & Customize Salary Report -->
+        <section id="tab-payroll" class="tab-panel hidden">
+          <div class="card">
+            <div class="card-head">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <label class="form-label" style="margin:0;">মাস:</label>
+                <input type="month" id="payrollMonth" class="form-control" style="width:auto;" />
+                <label class="form-label" style="margin:0;">বছর:</label>
+                <input type="number" id="payrollYear" class="form-control" style="width:105px;" min="2020" max="2099" />
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="payrollAnnualPdfBtn" class="btn btn-dark btn-sm">বাৎসরিক রিপোর্ট PDF (A4)</button>
+                <button id="payrollCsvBtn" class="btn btn-green btn-sm">CSV এক্সপোর্ট</button>
+              </div>
+            </div>
+
+            <!-- Customize Salary Viewer Panel -->
+            <div class="custom-salary-panel">
+              <div class="card-head" style="margin-bottom:8px;">
+                <div>
+                  <div class="card-title" style="color:var(--primary-dark);">কাস্টমাইজ বেতন রিপোর্ট (তারিখ অনুযায়ী হিসাব)</div>
+                  <div class="card-sub">যেকোনো চেকবক্সে টিক দিলে নিচে <b>কারণ / নোট</b> ও <b>এমাউন্ট (৳)</b> এডিট বক্স খুলে যাবে — টাইপ করার সময় কার্সার কখনো সরে যাবে না।</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" id="customSalaryPdfBtn" class="btn btn-primary btn-sm">কাস্টম PDF (A4)</button>
+                  <button type="button" id="customSalaryWordBtn" class="btn btn-dark btn-sm">Word (.doc)</button>
+                  <button type="button" id="customSalaryCsvBtn" class="btn btn-green btn-sm">কাস্টম CSV</button>
+                </div>
+              </div>
+              <div class="form-grid" style="margin-bottom:8px;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">শুরুর তারিখ (From)</label>
+                  <input type="date" id="customRangeFrom" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">শেষের তারিখ (To)</label>
+                  <input type="date" id="customRangeTo" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">কর্মচারী নির্বাচন</label>
+                  <select id="customSalaryEmp" class="form-control"></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">বিভাগ ফিল্টার</label>
+                  <select id="customSalaryDept" class="form-control"></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">স্ট্যাটাস ফিল্টার</label>
+                  <select id="customSalaryStatus" class="form-control">
+                    <option value="ALL">সকল স্ট্যাটাস</option>
+                    <option value="সক্রিয়">সক্রিয়</option>
+                    <option value="অবসর/বন্ধ">অবসর/বন্ধ</option>
+                  </select>
+                </div>
+              </div>
+              <div id="customSalaryToggles" class="toggle-chips"></div>
+              <div id="customInlineAmountBoxes" class="inline-override-grid hidden"></div>
+              <div id="customSalarySummary" class="custom-summary-grid"></div>
+              <div class="table-wrap">
+                <table>
+                  <thead id="customSalaryHead"></thead>
+                  <tbody id="customSalaryBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Separate Bonus Option Outside Base Salary -->
+            <div class="card" style="background:#f0fdf4; border-color:#86efac; margin-bottom:16px;">
+              <div class="card-head" style="margin-bottom:10px;">
+                <div>
+                  <div class="card-title" style="color:var(--primary-dark);">বোনাস (বেতনের বাইরে — আলাদা অপশন)</div>
+                  <div class="card-sub">মূল বেতন ও নিয়মিত ভাতার বাইরে আলাদা বোনাসের নাম/কারণ, পরিমাণ ও তারিখ যোগ করুন।</div>
+                </div>
+              </div>
+              <form id="bonusLedgerForm" class="form-grid" style="margin-bottom:12px;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">কর্মচারী *</label>
+                  <select id="bonusEmpSelect" class="form-control" required></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">বোনাসের নাম / কারণ *</label>
+                  <input id="bonusTitleInput" class="form-control" placeholder="যেমন: ঈদ বোনাস, পারফরম্যান্স বোনাস" required />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">বোনাসের পরিমাণ (৳) *</label>
+                  <input id="bonusAmountInput" type="text" inputmode="decimal" class="form-control" placeholder="0" required />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">তারিখ</label>
+                  <input id="bonusDateInput" type="date" class="form-control" />
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                  <button type="submit" class="btn btn-green btn-sm" style="width:100%;">+ বোনাস যুক্ত করুন</button>
+                </div>
+              </form>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>কর্মচারী</th><th>বোনাসের নাম / কারণ</th><th>তারিখ</th><th>পরিমাণ</th><th style="text-align:right;">অ্যাকশন</th></tr>
+                  </thead>
+                  <tbody id="bonusLedgerBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>কর্মচারী</th><th>মূল বেতন</th><th>মাসিক ভাতা</th><th>বোনাস</th><th>ওভারটাইম (OT)</th>
+                    <th>রেট (ঘঃ/মিঃ)</th><th>PL / NPL/A</th><th>অটো কর্তন</th><th>মাসিক নিট</th><th>বাৎসরিক নিট</th><th>অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="payrollTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Notices & Leaves -->
+        <section id="tab-notices" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">নোটিশ ও অন্যান্য নোটিশ প্রকাশ</div>
+              <form id="noticeForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">প্রাপক কর্মচারী</label>
+                    <select id="noticeEmpSelect" class="form-control"></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">ধরন</label>
+                    <select id="noticeType" class="form-control">
+                      <option value="সাধারণ">সাধারণ</option>
+                      <option value="সতর্কীকরণ">সতর্কীকরণ</option>
+                      <option value="প্রশংসা">প্রশংসা</option>
+                      <option value="বদলি">বদলি</option>
+                      <option value="নীতিমালা">নীতিমালা</option>
+                      <option value="ভাতা/বেতন সংশোধন">ভাতা/বেতন সংশোধন</option>
+                      <option value="অন্যান্য নোটিশ">অন্যান্য নোটিশ</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group"><input id="noticeTitle" class="form-control" placeholder="নোটিশের শিরোনাম..." required /></div>
+                <div class="form-group"><textarea id="noticeBody" class="form-control" rows="3" placeholder="বিস্তারিত..." required></textarea></div>
+                <div class="form-group">
+                  <label class="form-label">সংযুক্ত ফাইল (PDF / Word / ছবি)</label>
+                  <input type="file" id="noticeFileInput" accept=".pdf,.doc,.docx,image/*" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">নোটিশ সংরক্ষণ</button>
+              </form>
+              <div id="noticesList" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">ছুটির আবেদন ও ফাইল সংযুক্তি</div>
+              <form id="leaveForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">কর্মচারী</label>
+                    <select id="leaveEmpSelect" class="form-control" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">ছুটির ধরন</label>
+                    <select id="leaveType" class="form-control">
+                      <option value="PL (অনুমোদিত ছুটি)">PL (অনুমোদিত ছুটি)</option>
+                      <option value="অসুস্থতাজনিত ছুটি">অসুস্থতাজনিত ছুটি</option>
+                      <option value="NPL (অবৈতনিক ছুটি)">NPL (অবৈতনিক ছুটি)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group"><label class="form-label">শুরু</label><input type="date" id="leaveFrom" class="form-control" required /></div>
+                  <div class="form-group"><label class="form-label">শেষ</label><input type="date" id="leaveTo" class="form-control" required /></div>
+                </div>
+                <div class="form-group"><input id="leaveReason" class="form-control" placeholder="ছুটির কারণ..." required /></div>
+                <div class="form-group">
+                  <label class="form-label">ছুটির আবেদন ফাইল (PDF / Word / ছবি)</label>
+                  <input type="file" id="leaveFileInput" accept=".pdf,.doc,.docx,image/*" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-blue btn-sm">আবেদন জমা দিন</button>
+              </form>
+              <div id="leavesList" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Users & RBAC -->
+        <section id="tab-users" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">নতুন ইউজার ও পারমিশন (RBAC)</div>
+              <form id="userForm">
+                <div class="form-grid">
+                  <div class="form-group"><label class="form-label">নাম</label><input id="uName" class="form-control" required /></div>
+                  <div class="form-group"><label class="form-label">ইউজারনেম</label><input id="uUsername" class="form-control" required /></div>
+                  <div class="form-group"><label class="form-label">পাসওয়ার্ড</label><input id="uPassword" type="password" class="form-control" required /></div>
+                  <div class="form-group">
+                    <label class="form-label">রোল</label>
+                    <select id="uRole" class="form-control">
+                      <option value="staff">Staff</option>
+                      <option value="manager">Manager</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="uPermChecks" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
+                <button type="submit" class="btn btn-primary btn-sm">ইউজার যুক্ত করুন</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">সক্রিয় ইউজার তালিকা</div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>ইউজার</th><th>রোল</th><th>পারমিশন</th><th>অ্যাকশন</th></tr></thead>
+                  <tbody id="usersTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Settings & Backup -->
+        <section id="tab-settings" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">পাসওয়ার্ড পরিবর্তন</div>
+              <form id="changePassForm">
+                <div class="form-group"><label class="form-label">বর্তমান পাসওয়ার্ড</label><input type="password" id="curPass" class="form-control" required /></div>
+                <div class="form-group"><label class="form-label">নতুন পাসওয়ার্ড</label><input type="password" id="newPass" class="form-control" minlength="4" required /></div>
+                <button type="submit" class="btn btn-primary btn-sm">পাসওয়ার্ড আপডেট করুন</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">ম্যানেজমেন্ট রিপোর্ট ও ওভারটাইম সেটিংস</div>
+              <form id="contactForm">
+                <div class="form-group"><label class="form-label">WhatsApp নম্বর (880...)</label><input id="setMgmtPhone" class="form-control" placeholder="88017XXXXXXXX" /></div>
+                <div class="form-group"><label class="form-label">ইমেইল</label><input id="setMgmtEmail" class="form-control" placeholder="management@example.com" /></div>
+                <div class="form-group"><label class="form-label">ওভারটাইম রেট মাল্টিপ্লায়ার (ডিফল্ট 1.0x)</label><input id="setOtMultiplier" type="number" step="0.1" min="0.5" max="5" class="form-control" placeholder="1.0" /></div>
+                <button type="submit" class="btn btn-blue btn-sm">সংরক্ষণ</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">ঐচ্ছিক ক্লাউড সিঙ্ক সেটিংস (নন-ব্লকিং)</div>
+                <div class="card-sub">অফলাইন মোডে ডিফল্টভাবে নিষ্ক্রিয় থাকে যাতে সফটওয়্যার ওপেন হতে কখনো বাধা না পায়।</div>
+              </div>
+              <label class="chip-toggle" style="margin:0;">
+                <input type="checkbox" id="cloudSyncEnabledToggle" /> ক্লাউড সিঙ্ক সক্রিয়
+              </label>
+            </div>
+            <form id="cloudConfigForm">
+              <div class="form-group">
+                <label class="form-label">Firebase Config JSON (ঐচ্ছিক)</label>
+                <textarea id="cloudConfigInput" class="form-control" rows="3" placeholder='{"apiKey":"...","projectId":"..."}'></textarea>
+              </div>
+              <div class="form-grid">
+                <div class="form-group"><label class="form-label">Workspace / App ID</label><input id="cloudAppIdInput" class="form-control" /></div>
+                <div class="form-group"><label class="form-label">স্ট্যাটাস</label><div id="cloudLastSyncText" style="font-size:12px; color:var(--muted); padding-top:6px;">সর্বশেষ সিঙ্ক: হয়নি</div></div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-blue btn-sm">কনফিগ সংরক্ষণ</button>
+                <button type="button" id="clearCloudConfigBtn" class="btn btn-outline btn-sm">কনফিগ মুছুন</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">করাপশন-প্রুফ ব্যাকআপ ও রিস্টোর</div>
+            <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+              সর্বশেষ ব্যাকআপ: <b id="lastBackupText">নেওয়া হয়নি</b> • FNV-1a চেকসাম, IndexedDB ও শ্যাডো ব্যাকআপ সক্রিয়।
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="backupJsonBtn" class="btn btn-primary btn-sm">JSON ব্যাকআপ ডাউনলোড</button>
+              <label class="btn btn-outline btn-sm">JSON রিস্টোর <input type="file" id="restoreJsonInput" accept=".json" class="hidden" /></label>
+              <button type="button" id="recoverSnapBtn" class="btn btn-amber btn-sm">স্ন্যাপশট রিকভার</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">প্রতিষ্ঠান লোগো কাস্টমাইজেশন (ঐচ্ছিক)</div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <label class="btn btn-outline btn-sm">নতুন লোগো আপলোড <input type="file" id="customLogoInput" accept="image/*" class="hidden" /></label>
+              <button type="button" id="resetLogoBtn" class="btn btn-outline btn-sm">ডিফল্ট SVG লোগো</button>
+              <span class="sdc-logo-slot" data-logo-size="settings"></span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Employee Modal (Address + Email added) -->
+  <div id="empModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="empModalTitle">নতুন কর্মচারী যোগ করুন</span>
+        <button type="button" class="btn btn-outline btn-sm" data-close="empModal">✕</button>
+      </div>
+      <form id="empForm">
+        <div class="modal-body">
+          <input type="hidden" id="empId" />
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">নাম *</label><input id="empName" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">পদবি *</label><input id="empRole" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">বিভাগ *</label><select id="empDept" class="form-control"></select></div>
+            <div class="form-group"><label class="form-label">মোবাইল *</label><input id="empPhone" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">মূল বেতন (৳) *</label><input id="empSalary" type="number" min="0" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">যোগদানের তারিখ</label><input id="empJoinDate" type="date" class="form-control" /></div>
+            <div class="form-group"><label class="form-label">স্ট্যাটাস</label><select id="empStatus" class="form-control"><option value="সক্রিয়">সক্রিয়</option><option value="অবসর/বন্ধ">অবসর/বন্ধ</option></select></div>
+            <div class="form-group"><label class="form-label">ছবি (১"×১" অটো-কমপ্রেস)</label><input id="empPhotoInput" type="file" accept="image/*" class="form-control" /></div>
+            <div class="form-group"><label class="form-label">ইমেইল এড্রেস</label><input id="empEmail" type="email" class="form-control" placeholder="example@gmail.com" /></div>
+            <div class="form-group" style="grid-column: span 2;"><label class="form-label">ঠিকানা</label><input id="empAddress" class="form-control" placeholder="গ্রাম/বাসা, ডাকঘর, উপজেলা, জেলা" /></div>
+          </div>
+          <div class="cv-sec">মাসিক ভাতা ও অতিরিক্ত কর্তন (টাকা)</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">মেডিকেল ভাতা</label><input id="empAllowMedical" type="number" min="0" class="form-control" value="0" /></div>
+            <div class="form-group"><label class="form-label">যাতায়াত ভাতা</label><input id="empAllowTransport" type="number" min="0" class="form-control" value="0" /></div>
+            <div class="form-group"><label class="form-label">বাড়ি ভাড়া ভাতা</label><input id="empAllowHousing" type="number" min="0" class="form-control" value="0" /></div>
+            <div class="form-group"><label class="form-label">বিশেষ ভাতা</label><input id="empAllowSpecial" type="number" min="0" class="form-control" value="0" /></div>
+            <div class="form-group"><label class="form-label">ইনসেন্টিভ</label><input id="empAllowIncentive" type="number" min="0" class="form-control" value="0" /></div>
+            <div class="form-group"><label class="form-label">অন্যান্য কর্তন</label><input id="empOtherDeduction" type="number" min="0" class="form-control" value="0" /></div>
+          </div>
+          <div class="cv-sec">বোনাস (বেতনের বাইরে — আলাদা অপশন)</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">বোনাসের নাম / কারণ</label><input id="empBonusName" class="form-control" placeholder="যেমন: ঈদ বোনাস, উৎসব বোনাস" /></div>
+            <div class="form-group"><label class="form-label">বোনাসের পরিমাণ (৳)</label><input id="empBonusAmount" type="text" inputmode="decimal" class="form-control" value="0" /></div>
+          </div>
+          <div id="empPhotoPreview"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close="empModal">বাতিল</button>
+          <button type="submit" class="btn btn-primary">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Individual Shift Box Modal (Opens automatically after adding a new employee) -->
+  <div id="shiftModal" class="modal hidden">
+    <div class="modal-card" style="max-width:820px;">
+      <div class="modal-head">
+        <span id="shiftModalTitle">কর্মীর আলাদা শিফট টাইম সেটআপ</span>
+        <button type="button" class="btn btn-outline btn-sm" data-close="shiftModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="shiftEmpId" />
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+          এই কর্মীর জন্য চালু থাকা শিফটগুলোতে টিক (✓) দিন এবং আলাদা আলাদা <b>শুরু</b> ও <b>শেষ</b> সময় নির্ধারণ করুন। এই সময় অনুযায়ীই তার <b>ওভারটাইম (OT)</b> এবং <b>এবসেন্ট/লেইট কর্তন</b> হিসাব হবে।
+        </p>
+        <div id="shiftCfgGrid" class="shift-cfg-grid"></div>
+        <div style="margin-top:14px; padding:10px 14px; background:var(--primary-soft); border:1px solid #a7f3d0; border-radius:10px; font-weight:800; color:var(--primary-dark);">
+          দৈনিক মোট নির্ধারিত ডিউটি: <span id="shiftCfgTotalLabel">০ মিনিট (০ ঘণ্টা)</span>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close="shiftModal">পরে করব</button>
+        <button type="button" class="btn btn-primary" id="saveShiftCfgBtn">শিফট টাইম সংরক্ষণ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Modal -->
+  <div id="waModal" class="modal hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-head" style="background:linear-gradient(90deg,#047857,#059669);">
+        <span>WhatsApp মেসেজ পাঠান</span>
+        <button type="button" class="btn btn-outline btn-sm" data-close="waModal">✕</button>
+      </div>
+      <form id="waForm">
+        <div class="modal-body">
+          <input type="hidden" id="waEmpId" />
+          <div class="form-group"><label class="form-label">প্রাপকের নম্বর</label><input id="waPhone" class="form-control" required /></div>
+          <div class="form-group">
+            <label class="form-label">কুইক টেমপ্লেট</label>
+            <select id="waTemplate" class="form-control">
+              <option value="general">সাধারণ নোটিশ</option>
+              <option value="attendance">উপস্থিতি নোটিশ</option>
+              <option value="salary">বেতন আপডেট</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">মেসেজ</label><textarea id="waMessage" class="form-control" rows="4" required></textarea></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close="waModal">বাতিল</button>
+          <button type="submit" class="btn btn-green">WhatsApp-এ পাঠান</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Profile Archive Modal -->
+  <div id="profileModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="profileModalTitle">কর্মী প্রোফাইল আর্কাইভ</span>
+        <button type="button" class="btn btn-outline btn-sm" data-close="profileModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+          <button type="button" class="btn btn-primary btn-sm" data-ptab="overview">তথ্য ও বেতন</button>
+          <button type="button" class="btn btn-outline btn-sm" data-ptab="docs">সিভি, ছুটি ও নথিপত্র</button>
+          <button type="button" class="btn btn-outline btn-sm" data-ptab="notices">নোটিশ ইতিহাস</button>
+        </div>
+        <div id="profileBody"></div>
+      </div>
+      <div class="modal-foot no-print">
+        <button type="button" class="btn btn-outline" data-close="profileModal">বন্ধ</button>
+        <button type="button" class="btn btn-dark" id="profileWordBtn">Word (.doc)</button>
+        <button type="button" class="btn btn-blue" id="profileCvPdfBtn">সিভি PDF (A4)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print / A4 Modal -->
+  <div id="printModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head no-print">
+        <span id="printModalTitle">PDF প্রিভিউ</span>
+        <button type="button" class="btn btn-outline btn-sm" data-close="printModal">✕</button>
+      </div>
+      <div class="modal-body"><div id="printArea"></div></div>
+      <div class="modal-foot no-print">
+        <button type="button" class="btn btn-outline" data-close="printModal">বন্ধ</button>
+        <button type="button" class="btn btn-dark" id="printWordBtn">Word (.doc)</button>
+        <button type="button" class="btn btn-primary" id="doPrintBtn">PDF প্রিন্ট / সেভ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      const SCHEMA_VERSION = 24;
+      const KEY_PRIMARY = "sdc_ems_v24_primary";
+      const KEY_BACKUP = "sdc_ems_v24_backup";
+      const KEY_SNAP = "sdc_ems_v24_snapshot";
+      const SESSION_KEY = "sdc_ems_session_v24";
+      const LEGACY_KEYS = [
+        "sdc_ems_v23_primary", "sdc_ems_v23_backup", "sdc_ems_v23_snapshot",
+        "sdc_ems_v22_primary", "sdc_ems_v22_backup", "sdc_ems_v22_snapshot",
+        "sdc_ems_v21_primary", "sdc_ems_v21_backup", "sdc_ems_v21_snapshot",
+        "sdc_ems_v20_primary", "sdc_ems_v20_backup", "sdc_ems_v20_snapshot",
+        "sdc_ems_v19_primary", "sdc_ems_v19_backup", "sdc_ems_v19_snapshot",
+        "sdc_ems_v18_primary", "sdc_ems_v18_backup", "sdc_ems_v18_snapshot",
+        "sdc_ems_v17_primary", "sdc_ems_v17_backup", "sdc_ems_v17_snapshot",
+        "sdc_ems_v16_primary", "sdc_ems_v16_backup", "sdc_ems_v16_snapshot",
+        "sdc_ems_v15_primary", "sdc_ems_v15_backup", "sdc_ems_v15_snapshot",
+        "sdc_ems_v14_primary", "sdc_ems_v14_backup", "sdc_ems_v14_snapshot",
+        "sdc_ems_v13_primary", "sdc_ems_v13_backup", "sdc_ems_v13_lastGoodSnapshot",
+        "sdc_ems_v12_primary", "sdc_ems_v12_backup", "sdc_ems_v12_lastGoodSnapshot",
+        "sdc_ems_store_v11", "sdc_ems_store_v10", "sdc_ems_store_v9"
+      ];
+
+      const DEPTS = [
+        "ডেন্টাল", "চক্ষু", "অপটিক্স", "ডাক্তার অ্যাসিস্ট্যান্ট",
+        "আল্ট্রাসাউন্ড", "এক্স-রে", "ইসিজি", "ক্লিনিং",
+        "ল্যাব ও প্যাথলজি", "রিসেপশন", "ফার্মেসি", "প্রশাসন ও হিসাব"
+      ];
+
+      const TABS = [
+        { id: "dashboard", label: "ড্যাশবোর্ড" },
+        { id: "employees", label: "কর্মচারী তালিকা" },
+        { id: "attendance", label: "দৈনিক উপস্থিতি (৫ শিফট + OT)" },
+        { id: "payroll", label: "বেতন, ভাতা ও পেরোল" },
+        { id: "notices", label: "নোটিশ ও ছুটি" },
+        { id: "users", label: "ইউজার ও পারমিশন" },
+        { id: "settings", label: "সেটিংস ও ব্যাকআপ" }
+      ];
+
+      const SALARY_COLUMNS = [
+        { key: "basic", label: "মূল বেতন", checked: true },
+        { key: "medical", label: "মেডিকেল", checked: true },
+        { key: "transport", label: "যাতায়াত", checked: true },
+        { key: "housing", label: "বাড়ি ভাড়া", checked: true },
+        { key: "special", label: "বিশেষ ভাতা", checked: true },
+        { key: "allowanceBox", label: "ভাতা", checked: true },
+        { key: "bonusBox", label: "বোনাস", checked: true },
+        { key: "incentive", label: "ইনসেন্টিভ", checked: true },
+        { key: "overtime", label: "ওভারটাইম", checked: true },
+        { key: "deduction", label: "PL/NPL/A কর্তন", checked: true },
+        { key: "otherDed", label: "অন্যান্য কর্তন", checked: false },
+        { key: "gross", label: "মোট আয়", checked: true },
+        { key: "netMonthly", label: "মাসিক নিট", checked: true },
+        { key: "annualTotal", label: "বাৎসরিক মোট", checked: true }
+      ];
+
+      /* Individual shift helpers */
+      function defaultShiftConfig() {
+        return {
+          1: { active: true, start: "08:00", end: "10:00" },
+          2: { active: true, start: "10:00", end: "12:00" },
+          3: { active: true, start: "12:00", end: "14:00" },
+          4: { active: true, start: "16:00", end: "18:00" },
+          5: { active: true, start: "18:00", end: "20:00" }
+        };
+      }
+      function timeToMin(t) {
+        if (!t || !String(t).includes(":")) return 0;
+        const [h, m] = String(t).split(":").map(Number);
+        return (h || 0) * 60 + (m || 0);
+      }
+      function getShiftCfg(emp, s) {
+        const cfg = (emp && emp.shiftConfig && emp.shiftConfig[s]) ? emp.shiftConfig[s] : defaultShiftConfig()[s];
+        return { active: cfg.active !== false, start: cfg.start || "08:00", end: cfg.end || "10:00" };
+      }
+      function getShiftDurationMin(emp, s) {
+        const cfg = getShiftCfg(emp, s);
+        if (!cfg.active) return 0;
+        let st = timeToMin(cfg.start), en = timeToMin(cfg.end);
+        if (en <= st) en += 1440;
+        return en - st;
+      }
+      function getEmpDailyDutyMin(emp) {
+        let total = 0;
+        for (let s = 1; s <= 5; s++) total += getShiftDurationMin(emp, s);
+        return total > 0 ? total : 600;
+      }
+      function getEmpMonthlyDutyHours(emp) {
+        return (getEmpDailyDutyMin(emp) * 30) / 60;
+      }
+      function getEmpRates(emp) {
+        const salary = Number(emp.salary) || 0;
+        const monthlyHours = getEmpMonthlyDutyHours(emp);
+        const hourlyRate = monthlyHours > 0 ? (salary / monthlyHours) : 0;
+        const minuteRate = hourlyRate / 60;
+        return { hourlyRate, minuteRate, monthlyHours };
+      }
+
+      const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+      function toBnDigits(val) { return String(val).replace(/\d/g, d => BN_DIGITS[Number(d)]); }
+      function fmtHoursMinsBn(totalMin) {
+        const m = Math.max(0, Math.round(Number(totalMin) || 0));
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        if (h > 0 && rem > 0) return `${toBnDigits(h)}ঘঃ ${toBnDigits(rem)}মিঃ`;
+        if (h > 0) return `${toBnDigits(h)}ঘঃ`;
+        return `${toBnDigits(rem)}মিঃ`;
+      }
+
+      function showBootError(msg) {
+        const banner = document.getElementById("bootErrorBanner");
+        const text = document.getElementById("bootErrorText");
+        if (text) text.textContent = msg || "অজানা ত্রুটি ঘটেছে।";
+        if (banner) banner.classList.remove("hidden");
+      }
+      window.addEventListener("error", ev => { if (ev && ev.message) showBootError(ev.message); });
+      window.addEventListener("unhandledrejection", ev => {
+        const reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Unhandled Promise Rejection";
+        showBootError(reason);
+      });
+
+      function esc(v) {
+        return String(v == null ? "" : v)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function money(n) { return "৳" + Math.round(Number(n) || 0).toLocaleString("en-BD"); }
+      function parseNum(val) {
+        if (val == null || val === "") return 0;
+        const bnStr = "০১২৩৪৫৬৭৮৯";
+        const normalized = String(val).replace(/[০-৯]/g, d => String(bnStr.indexOf(d))).replace(/[^0-9.\-]/g, "");
+        const n = parseFloat(normalized);
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      }
+      function formatBDPhone(raw) {
+        const digits = String(raw || "").replace(/\D/g, "");
+        if (!digits) return "";
+        if (digits.startsWith("880")) return digits;
+        if (digits.startsWith("0")) return "88" + digits;
+        if (digits.length === 10 && digits.startsWith("1")) return "880" + digits;
+        return digits;
+      }
+      function todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      function monthStr() { return todayStr().slice(0, 7); }
+      function fnv1a(str) {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return (h >>> 0).toString(16).padStart(8, "0");
+      }
+      function showToast(msg, type) {
+        const box = document.getElementById("toastContainer");
+        if (!box) return;
+        const el = document.createElement("div");
+        el.className = `toast ${type === "err" ? "toast-err" : "toast-ok"}`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      function defaultState() {
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          updatedAt: Date.now(),
+          users: [{ id: 1, name: "সুপার অ্যাডমিন", username: "admin", password: "admin123", role: "admin", permissions: TABS.map(t => t.id) }],
+          employees: [
+            {
+              id: 100, name: "Pintu Das", role: "HR", dept: "প্রশাসন ও হিসাব", phone: "01780492711", email: "", address: "",
+              salary: 5000, joinDate: "2026-12-20", status: "সক্রিয়", photo: "", shiftConfig: defaultShiftConfig(),
+              documents: [], leaveAttachments: [],
+              allowances: { medical: 0, transport: 0, housing: 0, special: 0, bonus: 0, incentive: 0 },
+              bonusName: "", bonusAmount: 0, otherDeduction: 0
+            },
+            {
+              id: 101, name: "ডাঃ সামিয়া আক্তার", role: "মেডিকেল অফিসার", dept: "ডাক্তার অ্যাসিস্ট্যান্ট", phone: "01711000001", email: "", address: "",
+              salary: 30000, joinDate: "2024-01-15", status: "সক্রিয়", photo: "", shiftConfig: defaultShiftConfig(),
+              documents: [], leaveAttachments: [],
+              allowances: { medical: 1500, transport: 1000, housing: 0, special: 500, bonus: 0, incentive: 0 },
+              bonusName: "", bonusAmount: 0, otherDeduction: 0
+            },
+            {
+              id: 102, name: "শুভন আহমেদ", role: "ল্যাব টেকনোলজিস্ট", dept: "ল্যাব ও প্যাথলজি", phone: "01711000002", email: "", address: "",
+              salary: 18000, joinDate: "2024-03-01", status: "সক্রিয়", photo: "", shiftConfig: defaultShiftConfig(),
+              documents: [], leaveAttachments: [],
+              allowances: { medical: 800, transport: 600, housing: 0, special: 0, bonus: 0, incentive: 0 },
+              bonusName: "", bonusAmount: 0, otherDeduction: 0
+            },
+            {
+              id: 103, name: "রিতা কর", role: "রিসেপশনিস্ট", dept: "রিসেপশন", phone: "01711000003", email: "", address: "",
+              salary: 12000, joinDate: "2024-05-10", status: "সক্রিয়", photo: "", shiftConfig: defaultShiftConfig(),
+              documents: [], leaveAttachments: [],
+              allowances: { medical: 500, transport: 500, housing: 0, special: 0, bonus: 0, incentive: 0 },
+              bonusName: "", bonusAmount: 0, otherDeduction: 0
+            }
+          ],
+          bonuses: [],
+          attendance: {},
+          notices: [],
+          leaves: [],
+          settings: {
+            mgmtPhone: "", mgmtEmail: "", otMultiplier: 1.0,
+            lastBackup: "", lastCloudSync: "",
+            cloudSyncEnabled: false, firebaseConfigJson: "", cloudAppId: "shahjalal-diagnostic-sdc",
+            customLogoData: ""
+          }
+        };
+      }
+
+      function normalizeState(raw) {
+        const base = defaultState();
+        if (!raw || typeof raw !== "object") return base;
+        const users = Array.isArray(raw.users) && raw.users.length ? raw.users.map((u, i) => ({
+          id: u.id || i + 1, name: String(u.name || "User"), username: String(u.username || "user" + i),
+          password: String(u.password || "1234"),
+          role: u.role === "admin" || u.role === "Admin" ? "admin" : (u.role === "manager" ? "manager" : "staff"),
+          permissions: Array.isArray(u.permissions) ? u.permissions.filter(p => TABS.some(t => t.id === p)) : ["dashboard"]
+        })) : base.users;
+        const employees = Array.isArray(raw.employees) ? raw.employees.map((e, i) => ({
+          id: e.id || 100 + i, name: String(e.name || "কর্মচারী"), role: String(e.role || "স্টাফ"),
+          dept: DEPTS.includes(e.dept) ? e.dept : "প্রশাসন ও হিসাব", phone: String(e.phone || ""),
+          email: String(e.email || ""), address: String(e.address || ""),
+          salary: Number(e.salary) || 0, joinDate: String(e.joinDate || todayStr()),
+          status: e.status === "অবসর/বন্ধ" || e.status === "নিষ্ক্রিয়" ? "অবসর/বন্ধ" : "সক্রিয়",
+          photo: typeof e.photo === "string" ? e.photo : "",
+          shiftConfig: (e.shiftConfig && typeof e.shiftConfig === "object") ? e.shiftConfig : defaultShiftConfig(),
+          documents: Array.isArray(e.documents) ? e.documents : [],
+          leaveAttachments: Array.isArray(e.leaveAttachments) ? e.leaveAttachments : [],
+          allowances: Object.assign({ medical: 0, transport: 0, housing: 0, special: 0, bonus: 0, incentive: 0 }, e.allowances || {}),
+          bonusName: String(e.bonusName || ""), bonusAmount: Number(e.bonusAmount) || 0,
+          otherDeduction: Number(e.otherDeduction) || 0
+        })) : base.employees;
+        const bonuses = Array.isArray(raw.bonuses) ? raw.bonuses.map((b, i) => ({
+          id: b.id || Date.now() + i, empId: Number(b.empId) || 0,
+          title: String(b.title || "বোনাস"), amount: Number(b.amount) || 0, date: String(b.date || todayStr())
+        })) : [];
+        const settings = Object.assign({}, base.settings, raw.settings || {});
+        settings.otMultiplier = Math.max(0.5, Number(settings.otMultiplier) || 1.0);
+        return {
+          schemaVersion: SCHEMA_VERSION, updatedAt: Number(raw.updatedAt) || Date.now(),
+          users, employees, bonuses,
+          attendance: (raw.attendance && typeof raw.attendance === "object") ? raw.attendance : {},
+          notices: Array.isArray(raw.notices) ? raw.notices : [],
+          leaves: Array.isArray(raw.leaves) ? raw.leaves : [],
+          settings
+        };
+      }
+
+      function wrapEnvelope(obj) {
+        const payload = JSON.stringify(normalizeState(obj));
+        return JSON.stringify({ v: SCHEMA_VERSION, checksum: fnv1a(payload), data: payload });
+      }
+      function unwrapEnvelope(rawStr) {
+        if (!rawStr) return null;
+        try {
+          const parsed = JSON.parse(rawStr);
+          if (parsed && typeof parsed === "object" && typeof parsed.data === "string" && parsed.checksum) {
+            if (fnv1a(parsed.data) !== parsed.checksum) return null;
+            return normalizeState(JSON.parse(parsed.data));
+          }
+          return normalizeState(parsed);
+        } catch (_) { return null; }
+      }
+
+      function openIDB() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) return reject(new Error("NO_IDB"));
+          const req = indexedDB.open("sdc_ems_idb_v24", 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains("store")) db.createObjectStore("store");
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error("IDB_ERR"));
+        });
+      }
+      async function idbWrite(envStr) {
+        try {
+          const db = await openIDB();
+          const tx = db.transaction("store", "readwrite");
+          tx.objectStore("store").put(envStr, "snapshot");
+        } catch (_) {}
+      }
+      async function idbRead() {
+        try {
+          const db = await openIDB();
+          return await new Promise(resolve => {
+            const tx = db.transaction("store", "readonly");
+            const req = tx.objectStore("store").get("snapshot");
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (_) { return null; }
+      }
+
+      let state = defaultState();
+      let currentUser = null;
+      let activeTab = "dashboard";
+      let activeProfileEmpId = null;
+      let activeProfileTab = "overview";
+      let tempPhoto = "";
+      let writeQueue = Promise.resolve();
+      let customSalaryCols = SALARY_COLUMNS.reduce((acc, c) => { acc[c.key] = c.checked; return acc; }, {});
+      let customOverrides = SALARY_COLUMNS.reduce((acc, c) => {
+        acc[c.key] = { enabled: false, reason: "", raw: "", amount: 0 };
+        return acc;
+      }, {});
+
+      function hasPermission(user, tabId) {
+        if (!user) return false;
+        if (user.role === "admin" || user.role === "Admin") return true;
+        return Array.isArray(user.permissions) && user.permissions.includes(tabId);
+      }
+      function canAccess(tabId, user) { return hasPermission(user || currentUser, tabId); }
+
+      function readFirstValidKey(keys) {
+        for (const k of keys) {
+          try {
+            const raw = localStorage.getItem(k);
+            if (!raw) continue;
+            const val = unwrapEnvelope(raw);
+            if (val) return val;
+          } catch (_) {}
+        }
+        return null;
+      }
+      async function loadStateSafe() {
+        const loaded = readFirstValidKey([KEY_PRIMARY, KEY_BACKUP, KEY_SNAP]);
+        if (loaded) return loaded;
+        const idbRaw = await idbRead();
+        if (idbRaw) {
+          const val = unwrapEnvelope(idbRaw);
+          if (val) return val;
+        }
+        const legacy = readFirstValidKey(LEGACY_KEYS);
+        if (legacy) return legacy;
+        return defaultState();
+      }
+      function saveState(opts) {
+        const isSnap = opts && opts.snapshot;
+        state.updatedAt = Date.now();
+        state.schemaVersion = SCHEMA_VERSION;
+        const env = wrapEnvelope(state);
+        writeQueue = writeQueue.then(async () => {
+          try {
+            localStorage.setItem(KEY_PRIMARY, env);
+            localStorage.setItem(KEY_BACKUP, env);
+            if (isSnap) localStorage.setItem(KEY_SNAP, env);
+            await idbWrite(env);
+          } catch (_) {
+            showToast("স্টোরেজ পূর্ণ! অনুগ্রহ করে JSON ব্যাকআপ নিন।", "err");
+          }
+        });
+        return writeQueue;
+      }
+
+      function getLogoHtml(sizeMode) {
+        const customLogo = state && state.settings && state.settings.customLogoData;
+        if (customLogo) return `<span class="brand-logo-box"><img src="${customLogo}" alt="Shahjalal Diagnostic Center Logo" /></span>`;
+        const h = sizeMode === "login" ? 44 : (sizeMode === "print" ? 48 : 34);
+        return `<span class="brand-logo-box"><svg height="${h}" viewBox="0 0 560 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shahjalal Diagnostic Center Logo">
+          <path d="M18 112 C6 72, 34 22, 92 14 C134 8, 174 34, 186 78 C166 44, 128 28, 92 34 C46 42, 22 76, 18 112 Z" fill="#0b57a4"/>
+          <path d="M22 98 C16 138, 48 164, 96 158 C126 154, 152 138, 166 114 C144 134, 118 144, 92 142 C56 140, 34 122, 22 98 Z" fill="#0b57a4"/>
+          <path d="M132 62 C116 38, 82 34, 58 54 C36 72, 36 106, 56 126 C46 106, 48 80, 68 64 C88 48, 116 50, 132 62 Z" fill="#3fb09c"/>
+          <text x="150" y="102" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="900" fill="#ef1c24" letter-spacing="1.5">SHAHJALAL</text>
+          <text x="184" y="138" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="800" font-style="italic" fill="#13197a">Diagnostic Center</text>
+          <text x="206" y="166" font-family="Georgia, 'Times New Roman', serif" font-size="25" font-weight="700" font-style="italic" fill="#00a8c6">...Rejuvenating Lives</text>
+        </svg></span>`;
+      }
+      function applyBrandLogos() {
+        document.querySelectorAll(".sdc-logo-slot").forEach(el => {
+          el.innerHTML = getLogoHtml(el.getAttribute("data-logo-size") || "sidebar");
+        });
+      }
+
+      function compressPhoto(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("READ_FAIL"));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("IMG_FAIL"));
+            img.onload = () => {
+              const size = 300;
+              const canvas = document.createElement("canvas");
+              canvas.width = size; canvas.height = size;
+              const ctx = canvas.getContext("2d");
+              const minSide = Math.min(img.width, img.height);
+              const sx = (img.width - minSide) / 2;
+              const sy = (img.height - minSide) / 2;
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+              resolve(canvas.toDataURL("image/jpeg", 0.78));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      function readFileAttachment(file) {
+        return new Promise((resolve, reject) => {
+          if (file.size > 2.5 * 1024 * 1024) return reject(new Error("TOO_LARGE"));
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("READ_FAIL"));
+          reader.onload = () => resolve({ id: Date.now() + Math.random(), fileName: file.name, type: file.type || "file", date: todayStr(), data: reader.result });
+          reader.readAsDataURL(file);
+        });
+      }
+      function avatarHtml(emp, oneInch) {
+        const cls = oneInch ? "avatar avatar-1in" : "avatar";
+        if (emp.photo) return `<img src="${emp.photo}" class="${cls}" alt="${esc(emp.name)}" />`;
+        return `<span class="${cls}">${esc((emp.name || "?").trim().charAt(0))}</span>`;
+      }
+
+      function ensureAttRec(dateStr, empId) {
+        if (!state.attendance[dateStr]) state.attendance[dateStr] = {};
+        if (!state.attendance[dateStr][empId]) {
+          state.attendance[dateStr][empId] = {
+            shifts: { 1: "P", 2: "P", 3: "P", 4: "P", 5: "P" },
+            shiftMinutes: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+            extraAbsentMinutes: 0,
+            overtimeMinutes: 0
+          };
+        }
+        const rec = state.attendance[dateStr][empId];
+        if (!rec.shifts) rec.shifts = { 1: "P", 2: "P", 3: "P", 4: "P", 5: "P" };
+        if (!rec.shiftMinutes) rec.shiftMinutes = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        if (typeof rec.overtimeMinutes !== "number") rec.overtimeMinutes = Number(rec.overtimeMinutes) || 0;
+        if (typeof rec.extraAbsentMinutes !== "number") rec.extraAbsentMinutes = Number(rec.extraAbsentMinutes) || 0;
+        return rec;
+      }
+
+      /* Auto-sum all shift absent/late minutes + extraAbsentMinutes for an employee on a day */
+      function calcDayAbsentMinutes(emp, rec) {
+        if (!rec) return 0;
+        let total = Number(rec.extraAbsentMinutes) || 0;
+        for (let s = 1; s <= 5; s++) {
+          if (!getShiftCfg(emp, s).active) continue;
+          const st = (rec.shifts && rec.shifts[s]) || "P";
+          const sm = Number(rec.shiftMinutes && rec.shiftMinutes[s]) || 0;
+          const dur = getShiftDurationMin(emp, s) || 120;
+          if (st === "NPL" || st === "A") total += (sm > 0 ? sm : dur);
+          else total += sm;
+        }
+        return total;
+      }
+
+      function getConciseDayIssues(rec, emp) {
+        if (!rec) return [];
+        const issues = [];
+        for (let s = 1; s <= 5; s++) {
+          if (emp && !getShiftCfg(emp, s).active) continue;
+          const st = (rec.shifts && rec.shifts[s]) || "P";
+          const sm = Number(rec.shiftMinutes && rec.shiftMinutes[s]) || 0;
+          const dur = emp ? (getShiftDurationMin(emp, s) || 120) : 120;
+          if (st === "A") {
+            const m = sm > 0 ? sm : dur;
+            issues.push(`শিফট ${toBnDigits(s)}: এবসেন্ট (${fmtHoursMinsBn(m)})`);
+          } else if (st === "NPL") {
+            const m = sm > 0 ? sm : dur;
+            issues.push(`শিফট ${toBnDigits(s)}: NPL ${fmtHoursMinsBn(m)}`);
+          } else if (st === "P" && sm > 0) {
+            issues.push(`শিফট ${toBnDigits(s)}: ${toBnDigits(sm)}মিঃ লেইট`);
+          } else if (st === "PL" && sm > 0) {
+            issues.push(`শিফট ${toBnDigits(s)}: PL ${toBnDigits(sm)}মিঃ`);
+          }
+        }
+        if ((Number(rec.extraAbsentMinutes) || 0) > 0) {
+          issues.push(`অতিরিক্ত: ${fmtHoursMinsBn(rec.extraAbsentMinutes)}`);
+        }
+        return issues;
+      }
+
+      function getConciseAttendanceSummary(empId, mode, refKey) {
+        const emp = state.employees.find(e => String(e.id) === String(empId));
+        if (mode === "daily") {
+          const rec = state.attendance[refKey] && state.attendance[refKey][empId];
+          const issues = getConciseDayIssues(rec, emp);
+          return issues.length ? issues.join(", ") : "সম্পূর্ণ উপস্থিত";
+        }
+        const entries = [];
+        Object.keys(state.attendance).sort().forEach(d => {
+          if (!d.startsWith(refKey)) return;
+          const issues = getConciseDayIssues(state.attendance[d] && state.attendance[d][empId], emp);
+          if (issues.length) entries.push(`${d.slice(8)}/${d.slice(5, 7)}: ${issues.join(", ")}`);
+        });
+        if (!entries.length) return "সম্পূর্ণ উপস্থিত";
+        if (entries.length <= 3) return entries.join(" | ");
+        return entries.slice(0, 3).join(" | ") + ` (+ আরও ${toBnDigits(entries.length - 3)} দিন)`;
+      }
+
+      function getEmployeeBonusTotal(emp, filterFn) {
+        const baseEmpBonus = Number(emp.bonusAmount) || 0;
+        const ledgerBonus = (state.bonuses || [])
+          .filter(b => String(b.empId) === String(emp.id) && (!filterFn || filterFn(b)))
+          .reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+        const titles = [];
+        if (emp.bonusName && baseEmpBonus > 0) titles.push(emp.bonusName);
+        (state.bonuses || [])
+          .filter(b => String(b.empId) === String(emp.id) && (!filterFn || filterFn(b)))
+          .forEach(b => { if (b.title && !titles.includes(b.title)) titles.push(b.title); });
+        return { amount: baseEmpBonus + ledgerBonus, titles };
+      }
+
+      function getOtMultiplier() { return Math.max(0.5, Number(state.settings && state.settings.otMultiplier) || 1.0); }
+
+      function calcMonthPayroll(emp, mKey) {
+        const salary = Number(emp.salary) || 0;
+        const { hourlyRate, minuteRate } = getEmpRates(emp);
+        const otMult = getOtMultiplier();
+        const al = emp.allowances || {};
+        const allowanceTotal = (Number(al.medical) || 0) + (Number(al.transport) || 0) + (Number(al.housing) || 0) + (Number(al.special) || 0) + (Number(al.incentive) || 0);
+        const bonusInfo = getEmployeeBonusTotal(emp, b => String(b.date || "").startsWith(mKey));
+        const bonusTotal = bonusInfo.amount;
+        const otherDeduction = Number(emp.otherDeduction) || 0;
+        let plHours = 0, totalMin = 0, otMinutes = 0;
+        Object.keys(state.attendance).forEach(d => {
+          if (!d.startsWith(mKey)) return;
+          const rec = state.attendance[d] && state.attendance[d][emp.id];
+          if (!rec) return;
+          for (let s = 1; s <= 5; s++) {
+            if (!getShiftCfg(emp, s).active) continue;
+            const st = (rec.shifts && rec.shifts[s]) || "P";
+            if (st === "PL") plHours += (getShiftDurationMin(emp, s) / 60);
+          }
+          totalMin += calcDayAbsentMinutes(emp, rec);
+          otMinutes += Number(rec.overtimeMinutes) || 0;
+        });
+        const overtimePay = otMinutes * minuteRate * otMult;
+        const totalDeduction = totalMin * minuteRate + otherDeduction;
+        const grossPay = salary + allowanceTotal + bonusTotal + overtimePay;
+        return {
+          salary, allowanceTotal, bonusTotal, bonusTitles: bonusInfo.titles,
+          overtimeMinutes: otMinutes, overtimePay,
+          grossPay, otherDeduction, hourlyRate, minuteRate,
+          plHours: Number(plHours.toFixed(1)), nplHours: Math.floor(totalMin / 60), absentMinutes: totalMin % 60,
+          totalMin, totalDeduction, netSalary: Math.max(0, grossPay - totalDeduction)
+        };
+      }
+
+      function calcAnnualPayroll(emp, yKey) {
+        let allowances = 0, bonuses = 0, overtimePay = 0, otMinutes = 0, deductions = 0, net = 0;
+        for (let m = 1; m <= 12; m++) {
+          const p = calcMonthPayroll(emp, `${yKey}-${String(m).padStart(2, "0")}`);
+          allowances += p.allowanceTotal; bonuses += p.bonusTotal;
+          overtimePay += p.overtimePay; otMinutes += p.overtimeMinutes;
+          deductions += p.totalDeduction; net += p.netSalary;
+        }
+        return { year: yKey, allowances, bonuses, overtimePay, otMinutes, deductions, net };
+      }
+
+      function getInclusiveDaysCount(fromStr, toStr) {
+        if (!fromStr || !toStr) return 30;
+        const a = new Date(fromStr + "T00:00:00");
+        const b = new Date(toStr + "T00:00:00");
+        if (isNaN(a.getTime()) || isNaN(b.getTime())) return 30;
+        return Math.max(1, Math.floor((b.getTime() - a.getTime()) / 86400000) + 1);
+      }
+
+      function calcDateRangePayroll(emp, fromStr, toStr) {
+        const days = getInclusiveDaysCount(fromStr, toStr);
+        const factor = days / 30;
+        const salary = Number(emp.salary) || 0;
+        const { minuteRate } = getEmpRates(emp);
+        const otMult = getOtMultiplier();
+        const al = emp.allowances || {};
+        const allowanceTotal = (Number(al.medical) || 0) + (Number(al.transport) || 0) + (Number(al.housing) || 0) + (Number(al.special) || 0) + (Number(al.incentive) || 0);
+        const bonusInfo = getEmployeeBonusTotal(emp, b => (!b.date || (b.date >= fromStr && b.date <= toStr)));
+
+        let rangeMin = 0, otMin = 0;
+        Object.keys(state.attendance).forEach(d => {
+          if (d < fromStr || d > toStr) return;
+          const rec = state.attendance[d] && state.attendance[d][emp.id];
+          if (!rec) return;
+          rangeMin += calcDayAbsentMinutes(emp, rec);
+          otMin += Number(rec.overtimeMinutes) || 0;
+        });
+
+        const valOf = (key, defVal) => (customOverrides[key] && customOverrides[key].enabled) ? (Number(customOverrides[key].amount) || 0) : defVal;
+
+        const basic = valOf("basic", salary * factor);
+        const medical = valOf("medical", (Number(al.medical) || 0) * factor);
+        const transport = valOf("transport", (Number(al.transport) || 0) * factor);
+        const housing = valOf("housing", (Number(al.housing) || 0) * factor);
+        const special = valOf("special", (Number(al.special) || 0) * factor);
+        const incentive = valOf("incentive", (Number(al.incentive) || 0) * factor);
+        const allowanceBox = valOf("allowanceBox", allowanceTotal * factor);
+        const bonusBox = valOf("bonusBox", bonusInfo.amount);
+        const overtime = valOf("overtime", otMin * minuteRate * otMult);
+        const deduction = valOf("deduction", rangeMin * minuteRate);
+        const otherDed = valOf("otherDed", (Number(emp.otherDeduction) || 0) * factor);
+        const computedGross = basic + allowanceBox + bonusBox + overtime;
+        const gross = valOf("gross", computedGross);
+        const netMonthly = valOf("netMonthly", Math.max(0, gross - deduction - otherDed));
+
+        return {
+          days, basic, medical, transport, housing, special, incentive,
+          allowanceBox, bonusBox, bonusTitles: bonusInfo.titles,
+          overtime, otMinutes: otMin, deduction, otherDed, gross, netMonthly
+        };
+      }
+
+      function applyPermissions() {
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+          btn.classList.toggle("hidden", !canAccess(btn.getAttribute("data-tab")));
+        });
+        if (!canAccess(activeTab)) {
+          const first = TABS.find(t => canAccess(t.id));
+          activeTab = first ? first.id : "dashboard";
+        }
+      }
+      function switchTab(tabId) {
+        if (!canAccess(tabId)) return;
+        activeTab = tabId;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tabId));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== `tab-${tabId}`));
+        const info = TABS.find(t => t.id === tabId);
+        document.getElementById("pageTitle").textContent = info ? info.label : "";
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("sidebarOverlay").classList.add("hidden");
+        renderCurrentTab();
+      }
+      function openModal(id) { document.getElementById(id)?.classList.remove("hidden"); }
+      function closeModal(id) { document.getElementById(id)?.classList.add("hidden"); }
+
+      function downloadWordDoc(filename, bodyHtml) {
+        const html = `<!DOCTYPE html><html><head><meta charset="utf-8"/><style>body{font-family:Arial,sans-serif;color:#0f172a;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:6px 8px;}</style></head><body>${bodyHtml}</body></html>`;
+        const blob = new Blob(["\ufeff", html], { type: "application/msword;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url;
+        a.download = filename.endsWith(".doc") ? filename : `${filename}.doc`;
+        a.click(); URL.revokeObjectURL(url);
+      }
+
+      function buildCvSheetHtml(emp) {
+        const p = calcMonthPayroll(emp, monthStr());
+        const ann = calcAnnualPayroll(emp, monthStr().slice(0, 4));
+        const photoHtml = emp.photo
+          ? `<img src="${emp.photo}" class="avatar avatar-1in" alt="${esc(emp.name)}" />`
+          : `<span class="avatar avatar-1in">${esc((emp.name || "?").trim().charAt(0))}</span>`;
+        const docs = emp.documents || [];
+        const empNotices = state.notices.filter(n => !n.empId || String(n.empId) === String(emp.id)).slice(0, 6);
+        const bonusLabel = p.bonusTitles && p.bonusTitles.length ? ` (${p.bonusTitles.join(", ")})` : "";
+        const activeShifts = [1,2,3,4,5].filter(s => getShiftCfg(emp, s).active).map(s => {
+          const c = getShiftCfg(emp, s); return `শিফট ${toBnDigits(s)}: ${c.start}-${c.end}`;
+        }).join(", ");
+        return `<div class="cv-sheet">
+          <div class="cv-header">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:var(--primary-dark);">কর্মী সারসংক্ষেপ ও জীবনবৃত্তান্ত (A4)</div>
+              <h2 style="font-size:22px;font-weight:800;">${esc(emp.name)}</h2>
+              <div style="font-size:13px;font-weight:700;color:var(--primary-dark);">${esc(emp.role)} • ${esc(emp.dept)} বিভাগ</div>
+              <div style="font-size:12px;color:var(--muted);">শাহজালাল ডায়াগনস্টিক সেন্টার — বটেরতল পয়েন্ট, জগন্নাথপুর, সুনামগঞ্জ</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">${getLogoHtml("print")}${photoHtml}</div>
+          </div>
+          <div class="cv-sec">ব্যক্তিগত ও চাকরির তথ্য</div>
+          <div class="cv-grid">
+            <div><b>নাম:</b> ${esc(emp.name)}</div><div><b>পদবি:</b> ${esc(emp.role)}</div>
+            <div><b>বিভাগ:</b> ${esc(emp.dept)}</div><div><b>মোবাইল:</b> ${esc(emp.phone)}</div>
+            <div><b>ইমেইল:</b> ${esc(emp.email || "-")}</div><div><b>ঠিকানা:</b> ${esc(emp.address || "-")}</div>
+            <div><b>যোগদান:</b> ${esc(emp.joinDate || "-")}</div><div><b>স্ট্যাটাস:</b> ${esc(emp.status)}</div>
+            <div style="grid-column: span 2;"><b>নির্ধারিত শিফট:</b> ${esc(activeShifts || "-")} (মোট ${(getEmpDailyDutyMin(emp)/60).toFixed(1)} ঘঃ/দিন)</div>
+          </div>
+          <div class="cv-sec">বেতন, ভাতা, বোনাস ও ওভারটাইম সারসংক্ষেপ</div>
+          <table><tbody>
+            <tr><td><b>মূল বেতন</b></td><td>${money(p.salary)}</td><td><b>মাসিক ভাতা</b></td><td>+ ${money(p.allowanceTotal)}</td></tr>
+            <tr><td><b>বোনাস${esc(bonusLabel)}</b></td><td>+ ${money(p.bonusTotal)}</td><td><b>ওভারটাইম (${fmtHoursMinsBn(p.overtimeMinutes)})</b></td><td>+ ${money(p.overtimePay)}</td></tr>
+            <tr><td><b>অটো কর্তন</b></td><td style="color:var(--red);">− ${money(p.totalDeduction)}</td><td><b>মাসিক নিট</b></td><td><b>${money(p.netSalary)}</b></td></tr>
+            <tr><td colspan="2"><b>বাৎসরিক নিট (${monthStr().slice(0,4)})</b></td><td colspan="2"><b>${money(ann.net)}</b></td></tr>
+          </tbody></table>
+          <div class="cv-sec">সংযুক্ত নথিপত্র (${docs.length})</div>
+          <div style="font-size:12px;">${docs.length ? docs.map(d => `• ${esc(d.title || d.fileName)} (${esc(d.date)})`).join("<br/>") : "কোনো ফাইল নেই"}</div>
+          <div class="cv-sec">নোটিশ ইতিহাস (${empNotices.length})</div>
+          <div style="font-size:12px;">${empNotices.length ? empNotices.map(n => `• <b>${esc(n.title)}</b> (${esc(n.date)}): ${esc(n.body)}`).join("<br/>") : "কোনো নোটিশ নেই"}</div>
+        </div>`;
+      }
+
+      function renderCurrentTab() {
+        document.getElementById("empCountBadge").textContent = String(state.employees.length);
+        if (activeTab === "dashboard") renderDashboard();
+        else if (activeTab === "employees") renderEmployees();
+        else if (activeTab === "attendance") renderAttendance();
+        else if (activeTab === "payroll") renderPayroll();
+        else if (activeTab === "notices") renderNoticesAndLeaves();
+        else if (activeTab === "users") renderUsers();
+        else if (activeTab === "settings") renderSettings();
+      }
+
+      function renderDashboard() {
+        const mKey = monthStr(), today = todayStr();
+        let baseSum = 0, allowSum = 0, otSum = 0, netSum = 0;
+        const deptMap = {};
+        DEPTS.forEach(d => { deptMap[d] = 0; });
+        state.employees.forEach(e => {
+          deptMap[e.dept] = (deptMap[e.dept] || 0) + 1;
+          const p = calcMonthPayroll(e, mKey);
+          baseSum += p.salary; allowSum += p.allowanceTotal + p.bonusTotal;
+          otSum += p.overtimePay; netSum += p.netSalary;
+        });
+        document.getElementById("kpiEmpCount").textContent = String(state.employees.length);
+        document.getElementById("kpiBaseSalary").textContent = money(baseSum);
+        document.getElementById("kpiAllowances").textContent = money(allowSum);
+        document.getElementById("kpiOvertime").textContent = money(otSum);
+        document.getElementById("kpiNetSalary").textContent = money(netSum);
+        document.getElementById("deptSummaryGrid").innerHTML = DEPTS.map(d =>
+          `<div class="kpi-card" style="padding:12px;"><div class="kpi-label">${esc(d)}</div><div style="font-size:18px;font-weight:800;color:var(--primary-dark);">${deptMap[d] || 0} জন</div></div>`
+        ).join("");
+
+        const otMult = getOtMultiplier();
+        document.getElementById("dashAttSummaryBody").innerHTML = state.employees.map(e => {
+          const rec = state.attendance[today] && state.attendance[today][e.id];
+          const summary = getConciseAttendanceSummary(e.id, "daily", today);
+          const { minuteRate } = getEmpRates(e);
+          const todayMin = calcDayAbsentMinutes(e, rec);
+          const otMin = rec ? (Number(rec.overtimeMinutes) || 0) : 0;
+          const ded = todayMin * minuteRate;
+          const otPay = otMin * minuteRate * otMult;
+          const sumBadge = summary === "সম্পূর্ণ উপস্থিত"
+            ? `<span class="badge b-green">${summary}</span>`
+            : `<span class="badge b-red">${esc(summary)}</span>`;
+          const otBadge = otMin > 0
+            ? `<span class="badge b-purple">OT: ${fmtHoursMinsBn(otMin)} (+${money(otPay)})</span>`
+            : `<span style="color:var(--muted);font-size:12px;">—</span>`;
+          return `<tr>
+            <td><b>${esc(e.name)}</b></td><td>${esc(e.dept)}</td><td>${sumBadge}</td><td>${otBadge}</td>
+            <td style="text-align:right;color:${ded > 0 ? "var(--red)" : "var(--green)"};font-weight:700;">${ded > 0 ? "− " + money(ded) : money(0)}</td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:16px;">কোনো কর্মচারী নেই</td></tr>`;
+      }
+
+      function renderEmployees() {
+        const q = (document.getElementById("empSearch").value || "").trim().toLowerCase();
+        const dept = document.getElementById("empDeptFilter").value;
+        const list = state.employees.filter(e => {
+          const okDept = !dept || dept === "ALL" || e.dept === dept;
+          const okQ = !q || `${e.name} ${e.role} ${e.phone} ${e.email || ""} ${e.address || ""}`.toLowerCase().includes(q);
+          return okDept && okQ;
+        });
+        document.getElementById("empTableBody").innerHTML = list.map(e => {
+          const p = calcMonthPayroll(e, monthStr());
+          const dailyHrs = (getEmpDailyDutyMin(e) / 60).toFixed(1);
+          const contactExtra = [
+            e.email ? `<div style="font-size:11px;color:var(--blue);">✉️ ${esc(e.email)}</div>` : "",
+            e.address ? `<div style="font-size:11px;color:var(--muted);">📍 ${esc(e.address)}</div>` : ""
+          ].join("");
+          return `<tr>
+            <td><div style="display:flex;align-items:center;gap:12px;">${avatarHtml(e, true)}<div><b>${esc(e.name)}</b><div style="font-size:12px;color:var(--muted);">${esc(e.role)}</div></div></div></td>
+            <td><span class="badge b-gray">${esc(e.dept)}</span></td>
+            <td>${esc(e.phone)}${contactExtra}</td><td>${esc(e.joinDate)}</td>
+            <td style="font-weight:700;">${money(e.salary)}</td>
+            <td style="color:var(--blue);font-weight:700;">+ ${money(p.allowanceTotal)}</td>
+            <td style="font-size:12px;font-weight:700;color:var(--primary-dark);">${toBnDigits(dailyHrs)} ঘঃ/দিন</td>
+            <td><span class="badge ${e.status === "সক্রিয়" ? "b-green" : "b-gray"}">${esc(e.status)}</span></td>
+            <td style="text-align:right;white-space:nowrap;">
+              <button class="btn btn-primary btn-sm" onclick="window.__ems.openShiftBox(${e.id})">শিফট</button>
+              <button class="btn btn-green btn-sm" onclick="window.__ems.openWa(${e.id})">WA</button>
+              <button class="btn btn-outline btn-sm" onclick="window.__ems.viewProfile(${e.id})">প্রোফাইল</button>
+              <button class="btn btn-blue btn-sm" onclick="window.__ems.editEmp(${e.id})">এডিট</button>
+              <button class="btn btn-danger btn-sm" onclick="window.__ems.deleteEmp(${e.id})">ডিলিট</button>
+            </td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">কোনো কর্মচারী নেই</td></tr>`;
+      }
+
+      function renderAttendance() {
+        const dStr = document.getElementById("attDate").value || todayStr();
+        const mKey = dStr.slice(0, 7);
+        const otMult = getOtMultiplier();
+        const rateBadge = document.getElementById("attOtRateBadge");
+        if (rateBadge) rateBadge.textContent = `${otMult.toFixed(1)}x`;
+        document.getElementById("attTableBody").innerHTML = state.employees.map(e => {
+          const rec = ensureAttRec(dStr, e.id);
+          const { minuteRate } = getEmpRates(e);
+          const shiftCells = [1, 2, 3, 4, 5].map(s => {
+            const cfg = getShiftCfg(e, s);
+            if (!cfg.active) {
+              return `<td style="text-align:center;color:#94a3b8;font-size:11px;background:#f8fafc;">বন্ধ</td>`;
+            }
+            const st = rec.shifts[s] || "P";
+            const sm = Number(rec.shiftMinutes[s]) || 0;
+            const dur = getShiftDurationMin(e, s) || 120;
+            const btns = ["P", "PL", "NPL", "A"].map(code =>
+              `<button type="button" class="s-btn ${st === code ? "active-" + code : ""}" onclick="window.__ems.setShift('${dStr}',${e.id},${s},'${code}')">${code}</button>`
+            ).join("");
+            return `<td><div class="shift-box"><div style="font-size:10px;color:var(--primary-dark);font-weight:700;text-align:center;margin-bottom:3px;">${cfg.start}–${cfg.end}</div><div class="shift-btns">${btns}</div><input type="number" min="0" max="${dur}" class="shift-min" value="${sm}" onchange="window.__ems.setShiftMin('${dStr}',${e.id},${s},this.value)" placeholder="মিঃ" /></div></td>`;
+          }).join("");
+          const todayMin = calcDayAbsentMinutes(e, rec);
+          const otMin = Number(rec.overtimeMinutes) || 0;
+          const todayOtPay = otMin * minuteRate * otMult;
+          const p = calcMonthPayroll(e, mKey);
+          return `<tr>
+            <td><div style="display:flex;align-items:center;gap:8px;">${avatarHtml(e, false)}<div><b>${esc(e.name)}</b><div style="font-size:11px;color:var(--muted);">${esc(e.dept)} • ${(getEmpDailyDutyMin(e)/60).toFixed(1)}ঘঃ/দিন</div></div></div></td>
+            ${shiftCells}
+            <td style="text-align:center;">
+              <div style="font-size:13px;font-weight:800;color:${todayMin > 0 ? "var(--red)" : "var(--green)"};margin-bottom:4px;">${toBnDigits(todayMin)} মিঃ</div>
+              <input type="number" min="0" class="form-control" style="width:76px;text-align:center;font-size:11px;padding:4px;" value="${Number(rec.extraAbsentMinutes) || 0}" onchange="window.__ems.setExtraMin('${dStr}',${e.id},this.value)" title="অতিরিক্ত এবসেন্ট মিনিট" />
+            </td>
+            <td>
+              <input type="number" min="0" class="form-control" style="width:82px;text-align:center;border-color:#c4b5fd;background:#f5f3ff;" value="${otMin}" onchange="window.__ems.setOvertimeMin('${dStr}',${e.id},this.value)" />
+              <div style="font-size:10px;color:var(--purple);font-weight:700;text-align:center;margin-top:2px;">+ ${money(todayOtPay)}</div>
+            </td>
+            <td style="text-align:right;white-space:nowrap;">
+              <div style="font-size:12px;color:var(--red);font-weight:700;">আজ কর্তন: − ${money(todayMin * minuteRate)}</div>
+              <div style="font-size:11px;color:var(--muted);">মাস কর্তন: − ${money(p.totalDeduction)}</div>
+              <div style="font-size:11px;color:var(--purple);font-weight:700;">মাস OT: + ${money(p.overtimePay)}</div>
+            </td>
+          </tr>`;
+        }).join("");
+      }
+
+      /* Individual Shift Box Modal functions */
+      function updateShiftCfgPreview() {
+        let total = 0;
+        for (let s = 1; s <= 5; s++) {
+          const act = document.getElementById(`sc_act_${s}`).checked;
+          const st = document.getElementById(`sc_st_${s}`).value;
+          const en = document.getElementById(`sc_en_${s}`).value;
+          const card = document.getElementById(`sc_card_${s}`);
+          card.classList.toggle("active", act);
+          let dur = 0;
+          if (act) {
+            let sm = timeToMin(st), em = timeToMin(en);
+            if (em <= sm) em += 1440;
+            dur = em - sm;
+          }
+          document.getElementById(`sc_dur_${s}`).textContent = act ? `${toBnDigits(dur)} মিঃ` : "বন্ধ";
+          total += dur;
+        }
+        document.getElementById("shiftCfgTotalLabel").textContent = `${toBnDigits(total)} মিনিট (${toBnDigits((total / 60).toFixed(2))} ঘণ্টা)`;
+      }
+
+      function getFilteredCustomSalaryRows(mKey, yKey) {
+        const empVal = document.getElementById("customSalaryEmp")?.value || "ALL";
+        const deptVal = document.getElementById("customSalaryDept")?.value || "ALL";
+        const statusVal = document.getElementById("customSalaryStatus")?.value || "ALL";
+        const fromStr = document.getElementById("customRangeFrom")?.value || (mKey + "-01");
+        const toStr = document.getElementById("customRangeTo")?.value || todayStr();
+
+        return state.employees.filter(e => {
+          if (empVal !== "ALL" && String(e.id) !== String(empVal)) return false;
+          if (deptVal !== "ALL" && e.dept !== deptVal) return false;
+          if (statusVal !== "ALL" && e.status !== statusVal) return false;
+          return true;
+        }).map(e => {
+          const rng = calcDateRangePayroll(e, fromStr, toStr);
+          const ann = calcAnnualPayroll(e, yKey);
+          const annualVal = (customOverrides.annualTotal && customOverrides.annualTotal.enabled)
+            ? (Number(customOverrides.annualTotal.amount) || 0) : ann.net;
+          return {
+            emp: e, days: rng.days, fromStr, toStr,
+            basic: rng.basic, medical: rng.medical, transport: rng.transport,
+            housing: rng.housing, special: rng.special,
+            allowanceBox: rng.allowanceBox, bonusBox: rng.bonusBox, bonusTitles: rng.bonusTitles,
+            incentive: rng.incentive, overtime: rng.overtime, otMinutes: rng.otMinutes,
+            deduction: rng.deduction, otherDed: rng.otherDed, gross: rng.gross,
+            netMonthly: rng.netMonthly, annualTotal: annualVal
+          };
+        });
+      }
+
+      function updateCustomSalaryResults(mKey, yKey) {
+        const rows = getFilteredCustomSalaryRows(mKey, yKey);
+        const fromEl = document.getElementById("customRangeFrom");
+        const toEl = document.getElementById("customRangeTo");
+        const rangeDays = rows.length ? rows[0].days : getInclusiveDaysCount(fromEl ? fromEl.value : "", toEl ? toEl.value : "");
+        const sums = rows.reduce((acc, r) => {
+          acc.basic += r.basic; acc.allow += r.allowanceBox; acc.bonus += r.bonusBox;
+          acc.ot += r.overtime; acc.ded += r.deduction + r.otherDed;
+          acc.net += r.netMonthly; acc.annual += r.annualTotal;
+          return acc;
+        }, { basic: 0, allow: 0, bonus: 0, ot: 0, ded: 0, net: 0, annual: 0 });
+
+        document.getElementById("customSalarySummary").innerHTML = `
+          <div class="custom-stat"><div class="kpi-label">সময়কাল (${rangeDays} দিন)</div><div style="font-size:13px;font-weight:800;">${esc(rows[0] ? rows[0].fromStr : "")} → ${esc(rows[0] ? rows[0].toStr : "")}</div></div>
+          <div class="custom-stat"><div class="kpi-label">মূল বেতন</div><div style="font-size:17px;font-weight:800;color:var(--primary-dark);">${money(sums.basic)}</div></div>
+          <div class="custom-stat"><div class="kpi-label">ভাতা</div><div style="font-size:17px;font-weight:800;color:var(--blue);">${money(sums.allow)}</div></div>
+          <div class="custom-stat"><div class="kpi-label">বোনাস</div><div style="font-size:17px;font-weight:800;color:var(--green);">+ ${money(sums.bonus)}</div></div>
+          <div class="custom-stat"><div class="kpi-label">ওভারটাইম</div><div style="font-size:17px;font-weight:800;color:var(--purple);">+ ${money(sums.ot)}</div></div>
+          <div class="custom-stat"><div class="kpi-label">নির্বাচিত সময়ের নিট</div><div style="font-size:17px;font-weight:800;color:var(--primary-dark);">${money(sums.net)}</div></div>
+          <div class="custom-stat"><div class="kpi-label">বাৎসরিক মোট (${esc(yKey)})</div><div style="font-size:17px;font-weight:800;color:#0f172a;">${money(sums.annual)}</div></div>
+        `;
+
+        const activeCols = SALARY_COLUMNS.filter(c => customSalaryCols[c.key]);
+        document.getElementById("customSalaryHead").innerHTML = `<tr><th>কর্মচারী</th>${activeCols.map(c => `<th>${c.label}</th>`).join("")}</tr>`;
+        document.getElementById("customSalaryBody").innerHTML = rows.map(r => {
+          const cells = activeCols.map(c => {
+            const val = r[c.key] || 0;
+            const ov = customOverrides[c.key];
+            const reasonNote = (ov && ov.enabled && ov.reason) ? `<div style="font-size:10px;color:var(--muted);">${esc(ov.reason)}</div>` : "";
+            if (c.key === "bonusBox") {
+              const titleText = (!reasonNote && r.bonusTitles && r.bonusTitles.length) ? `<div style="font-size:10px;color:var(--muted);">${esc(r.bonusTitles.join(", "))}</div>` : "";
+              return `<td style="color:var(--green);font-weight:700;">+ ${money(val)}${reasonNote || titleText}</td>`;
+            }
+            if (c.key === "overtime") return `<td style="color:var(--purple);font-weight:700;">+ ${money(val)}${reasonNote}</td>`;
+            if (c.key === "deduction" || c.key === "otherDed") return `<td style="color:var(--red);font-weight:700;">− ${money(val)}${reasonNote}</td>`;
+            if (c.key === "netMonthly") return `<td style="color:var(--primary-dark);font-weight:800;">${money(val)}${reasonNote}</td>`;
+            return `<td>${money(val)}${reasonNote}</td>`;
+          }).join("");
+          return `<tr><td><b>${esc(r.emp.name)}</b> <span style="font-size:11px;color:var(--muted);">(${esc(r.emp.dept)})</span></td>${cells}</tr>`;
+        }).join("") || `<tr><td colspan="${activeCols.length + 1}" style="text-align:center;color:var(--muted);padding:14px;">কোনো ডেটা পাওয়া যায়নি</td></tr>`;
+      }
+
+      function renderCustomSalaryPanel(mKey, yKey) {
+        const empSel = document.getElementById("customSalaryEmp");
+        const deptSel = document.getElementById("customSalaryDept");
+        const prevEmp = empSel ? empSel.value : "ALL";
+        const prevDept = deptSel ? deptSel.value : "ALL";
+
+        if (empSel) {
+          empSel.innerHTML = `<option value="ALL">সকল কর্মচারী (${state.employees.length})</option>` +
+            state.employees.map(e => `<option value="${e.id}">${esc(e.name)} (#${e.id})</option>`).join("");
+          if (Array.from(empSel.options).some(o => o.value === prevEmp)) empSel.value = prevEmp;
+        }
+        if (deptSel) {
+          deptSel.innerHTML = `<option value="ALL">সকল বিভাগ</option>` +
+            DEPTS.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+          if (Array.from(deptSel.options).some(o => o.value === prevDept)) deptSel.value = prevDept;
+        }
+
+        const togglesEl = document.getElementById("customSalaryToggles");
+        if (togglesEl) {
+          togglesEl.innerHTML = SALARY_COLUMNS.map(col =>
+            `<label class="chip-toggle"><input type="checkbox" class="cs-col-chk" data-col="${col.key}" ${customSalaryCols[col.key] ? "checked" : ""} /> ${col.label}</label>`
+          ).join("");
+          togglesEl.querySelectorAll(".cs-col-chk").forEach(chk => {
+            chk.addEventListener("change", () => {
+              customSalaryCols[chk.getAttribute("data-col")] = chk.checked;
+              renderCustomSalaryPanel(mKey, yKey);
+            });
+          });
+        }
+
+        const inlineBoxesEl = document.getElementById("customInlineAmountBoxes");
+        if (inlineBoxesEl) {
+          const checkedCols = SALARY_COLUMNS.filter(c => customSalaryCols[c.key]);
+          inlineBoxesEl.classList.toggle("hidden", checkedCols.length === 0);
+          inlineBoxesEl.innerHTML = checkedCols.map(c => {
+            const ov = customOverrides[c.key];
+            return `<div class="inline-override-box">
+              <label class="chip-toggle" style="margin:0;">
+                <input type="checkbox" class="cs-ov-chk" data-col="${c.key}" ${ov.enabled ? "checked" : ""} />
+                <span>${c.label} কাস্টম (৳)</span>
+              </label>
+              <div class="inline-override-fields">
+                <input type="text" class="form-control cs-ov-reason" data-col="${c.key}" value="${esc(ov.reason)}" placeholder="কারণ / নোট লিখুন" />
+                <input type="text" inputmode="decimal" class="form-control cs-ov-amt" data-col="${c.key}" value="${esc(ov.raw)}" placeholder="এমাউন্ট (৳)" />
+              </div>
+            </div>`;
+          }).join("");
+
+          inlineBoxesEl.querySelectorAll(".cs-ov-chk").forEach(chk => {
+            chk.addEventListener("change", () => {
+              const key = chk.getAttribute("data-col");
+              customOverrides[key].enabled = chk.checked;
+              updateCustomSalaryResults(mKey, yKey);
+            });
+          });
+          inlineBoxesEl.querySelectorAll(".cs-ov-reason").forEach(inp => {
+            inp.addEventListener("input", () => {
+              const key = inp.getAttribute("data-col");
+              customOverrides[key].reason = inp.value;
+              if (inp.value.trim() && !customOverrides[key].enabled) {
+                customOverrides[key].enabled = true;
+                const chk = inlineBoxesEl.querySelector(`.cs-ov-chk[data-col="${key}"]`);
+                if (chk) chk.checked = true;
+              }
+              updateCustomSalaryResults(mKey, yKey);
+            });
+          });
+          inlineBoxesEl.querySelectorAll(".cs-ov-amt").forEach(inp => {
+            inp.addEventListener("input", () => {
+              const key = inp.getAttribute("data-col");
+              customOverrides[key].raw = inp.value;
+              customOverrides[key].amount = parseNum(inp.value);
+              if (customOverrides[key].amount > 0 && !customOverrides[key].enabled) {
+                customOverrides[key].enabled = true;
+                const chk = inlineBoxesEl.querySelector(`.cs-ov-chk[data-col="${key}"]`);
+                if (chk) chk.checked = true;
+              }
+              updateCustomSalaryResults(mKey, yKey);
+            });
+          });
+        }
+
+        updateCustomSalaryResults(mKey, yKey);
+      }
+
+      function renderBonusLedger() {
+        const sel = document.getElementById("bonusEmpSelect");
+        if (sel) {
+          const prev = sel.value;
+          sel.innerHTML = state.employees.map(e => `<option value="${e.id}">${esc(e.name)} (${esc(e.dept)})</option>`).join("");
+          if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+        }
+        const dateInp = document.getElementById("bonusDateInput");
+        if (dateInp && !dateInp.value) dateInp.value = todayStr();
+        const tbody = document.getElementById("bonusLedgerBody");
+        if (!tbody) return;
+        const list = state.bonuses || [];
+        tbody.innerHTML = list.map(b => {
+          const emp = state.employees.find(e => String(e.id) === String(b.empId));
+          return `<tr>
+            <td><b>${esc(emp ? emp.name : "কর্মচারী")}</b></td><td>${esc(b.title)}</td><td>${esc(b.date)}</td>
+            <td style="color:var(--green);font-weight:800;">+ ${money(b.amount)}</td>
+            <td style="text-align:right;"><button type="button" class="btn btn-danger btn-sm" onclick="window.__ems.delBonus(${b.id})">ডিলিট</button></td>
+          </tr>`;
+        }).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:12px;">আলাদা কোনো বোনাস এন্ট্রি নেই</td></tr>`;
+      }
+
+      function renderPayroll() {
+        const mKey = document.getElementById("payrollMonth").value || monthStr();
+        const yKey = document.getElementById("payrollYear").value || mKey.slice(0, 4);
+        renderCustomSalaryPanel(mKey, yKey);
+        renderBonusLedger();
+        document.getElementById("payrollTableBody").innerHTML = state.employees.map(e => {
+          const p = calcMonthPayroll(e, mKey);
+          const ann = calcAnnualPayroll(e, yKey);
+          const bTitle = (p.bonusTitles && p.bonusTitles.length) ? `<div style="font-size:11px;color:var(--muted);">${esc(p.bonusTitles.join(", "))}</div>` : "";
+          return `<tr>
+            <td><b>${esc(e.name)}</b><div style="font-size:11px;color:var(--muted);">${esc(e.dept)}</div></td>
+            <td>${money(p.salary)}</td>
+            <td style="color:var(--blue);font-weight:700;">+ ${money(p.allowanceTotal)}</td>
+            <td style="color:var(--green);font-weight:700;">+ ${money(p.bonusTotal)}${bTitle}</td>
+            <td style="color:var(--purple);font-weight:700;">+ ${money(p.overtimePay)}<div style="font-size:10px;color:var(--muted);">${fmtHoursMinsBn(p.overtimeMinutes)}</div></td>
+            <td style="font-size:11px;">৳${p.hourlyRate.toFixed(1)} / ৳${p.minuteRate.toFixed(2)}</td>
+            <td style="font-size:11px;">PL: ${p.plHours}ঘঃ<br/>NPL/A: ${p.nplHours}ঘঃ ${p.absentMinutes}মিঃ</td>
+            <td style="color:var(--red);font-weight:700;">− ${money(p.totalDeduction)}</td>
+            <td style="font-weight:800;color:var(--primary-dark);">${money(p.netSalary)}</td>
+            <td style="font-weight:700;">${money(ann.net)}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="window.__ems.paySlip(${e.id},'${mKey}')">মাসিক PDF</button>
+              <button class="btn btn-primary btn-sm" onclick="window.__ems.annualSlip(${e.id},'${yKey}')">বাৎসরিক PDF</button>
+            </td>
+          </tr>`;
+        }).join("");
+      }
+
+      function buildCustomSalaryHtml(mKey, yKey) {
+        const rows = getFilteredCustomSalaryRows(mKey, yKey);
+        const activeCols = SALARY_COLUMNS.filter(c => customSalaryCols[c.key]);
+        const headHtml = `<th>কর্মচারী</th>${activeCols.map(c => `<th>${c.label}</th>`).join("")}`;
+        const bodyHtml = rows.map(r => {
+          const tds = activeCols.map(c => {
+            const val = r[c.key] || 0;
+            const ov = customOverrides[c.key];
+            const reason = (ov && ov.enabled && ov.reason) ? ` (${esc(ov.reason)})` : "";
+            return `<td>${money(val)}${reason}</td>`;
+          }).join("");
+          return `<tr><td>${esc(r.emp.name)} (${esc(r.emp.dept)})</td>${tds}</tr>`;
+        }).join("");
+        const rangeLabel = rows.length ? `${rows[0].fromStr} থেকে ${rows[0].toStr} (${rows[0].days} দিন)` : mKey;
+        return `<div class="cv-sheet">
+          <div class="cv-header">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:var(--primary-dark);">কাস্টমাইজ বেতন রিপোর্ট (A4)</div>
+              <h2 style="font-size:20px;font-weight:800;">শাহজালাল ডায়াগনস্টিক সেন্টার</h2>
+              <div style="font-size:12px;color:var(--muted);">তারিখ: ${esc(rangeLabel)} • বছর: ${esc(yKey)} • কর্মী: ${rows.length} জন</div>
+            </div>
+            ${getLogoHtml("print")}
+          </div>
+          <table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table>
+        </div>`;
+      }
+
+      function buildManagementReportHtml(period) {
+        const dStr = document.getElementById("attDate")?.value || todayStr();
+        const mKey = document.getElementById("payrollMonth")?.value || monthStr();
+        const yKey = document.getElementById("payrollYear")?.value || mKey.slice(0, 4);
+        const titleMap = {
+          daily: `দৈনিক ম্যানেজমেন্ট রিপোর্ট (${dStr})`,
+          monthly: `মাসিক ম্যানেজমেন্ট রিপোর্ট (${mKey})`,
+          yearly: `বাৎসরিক ম্যানেজমেন্ট রিপোর্ট (${yKey})`
+        };
+        let sumBase = 0, sumAllow = 0, sumBonus = 0, sumOt = 0, sumDed = 0, sumNet = 0;
+        const rowsHtml = state.employees.map(e => {
+          let base = Number(e.salary) || 0, allow = 0, bonus = 0, otPay = 0, otMin = 0, ded = 0, net = 0;
+          let concise = "";
+          if (period === "yearly") {
+            const ann = calcAnnualPayroll(e, yKey);
+            base = base * 12; allow = ann.allowances; bonus = ann.bonuses;
+            otPay = ann.overtimePay; otMin = ann.otMinutes; ded = ann.deductions; net = ann.net;
+            concise = getConciseAttendanceSummary(e.id, "yearly", yKey);
+          } else if (period === "daily") {
+            const p = calcMonthPayroll(e, dStr.slice(0, 7));
+            const rec = state.attendance[dStr] && state.attendance[dStr][e.id];
+            const { minuteRate } = getEmpRates(e);
+            const dayMin = calcDayAbsentMinutes(e, rec);
+            otMin = rec ? (Number(rec.overtimeMinutes) || 0) : 0;
+            ded = dayMin * minuteRate; otPay = otMin * minuteRate * getOtMultiplier();
+            allow = p.allowanceTotal; bonus = p.bonusTotal; net = Math.max(0, base + allow + bonus + otPay - ded);
+            concise = getConciseAttendanceSummary(e.id, "daily", dStr);
+          } else {
+            const p = calcMonthPayroll(e, mKey);
+            allow = p.allowanceTotal; bonus = p.bonusTotal; otPay = p.overtimePay;
+            otMin = p.overtimeMinutes; ded = p.totalDeduction; net = p.netSalary;
+            concise = getConciseAttendanceSummary(e.id, "monthly", mKey);
+          }
+          sumBase += base; sumAllow += allow; sumBonus += bonus; sumOt += otPay; sumDed += ded; sumNet += net;
+          const otText = otMin > 0 ? `OT: ${fmtHoursMinsBn(otMin)} (+${money(otPay)})` : "—";
+          return `<tr>
+            <td><b>${esc(e.name)}</b><div style="font-size:10px;color:var(--muted);">${esc(e.dept)}</div></td>
+            <td style="font-size:11px;">${esc(concise)}</td>
+            <td style="font-size:11px;color:var(--purple);font-weight:700;">${otText}</td>
+            <td>${money(base)}</td>
+            <td>${money(allow + bonus)}</td>
+            <td style="color:var(--red);">− ${money(ded)}</td>
+            <td><b>${money(net)}</b></td>
+          </tr>`;
+        }).join("");
+        return `<div class="cv-sheet">
+          <div class="cv-header">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:var(--primary-dark);">${esc(titleMap[period] || titleMap.daily)}</div>
+              <h2 style="font-size:20px;font-weight:800;">শাহজালাল ডায়াগনস্টিক সেন্টার</h2>
+              <div style="font-size:12px;color:var(--muted);">বটেরতল পয়েন্ট, জগন্নাথপুর, সুনামগঞ্জ</div>
+            </div>
+            ${getLogoHtml("print")}
+          </div>
+          <table>
+            <thead><tr><th>কর্মচারী</th><th>উপস্থিতি / লেইট / এবসেন্ট (সংক্ষিপ্ত)</th><th>ওভারটাইম</th><th>মূল বেতন</th><th>ভাতা ও বোনাস</th><th>কর্তন</th><th>নিট</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div style="margin-top:12px;font-size:12px;font-weight:700;">
+            মোট মূল বেতন: ${money(sumBase)} • ভাতা+বোনাস: ${money(sumAllow + sumBonus)} • ওভারটাইম: + ${money(sumOt)} • কর্তন: − ${money(sumDed)} • নিট: ${money(sumNet)}
+          </div>
+        </div>`;
+      }
+
+      function buildDailyReportText() {
+        const dStr = document.getElementById("attDate")?.value || todayStr();
+        const otMult = getOtMultiplier();
+        const lines = [`শাহজালাল ডায়াগনস্টিক সেন্টার — দৈনিক রিপোর্ট (${dStr})`, `মোট কর্মচারী: ${state.employees.length} জন`, `---`];
+        state.employees.forEach(e => {
+          const rec = state.attendance[dStr] && state.attendance[dStr][e.id];
+          const concise = getConciseAttendanceSummary(e.id, "daily", dStr);
+          const otMin = rec ? (Number(rec.overtimeMinutes) || 0) : 0;
+          const otPay = otMin * getEmpRates(e).minuteRate * otMult;
+          const otStr = otMin > 0 ? ` | OT: ${fmtHoursMinsBn(otMin)} (+${money(otPay)})` : "";
+          lines.push(`• ${e.name}: ${concise}${otStr}`);
+        });
+        return lines.join("\n");
+      }
+
+      function renderNoticesAndLeaves() {
+        const empOpts = `<option value="">সকল কর্মচারী</option>` + state.employees.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join("");
+        document.getElementById("noticeEmpSelect").innerHTML = empOpts;
+        document.getElementById("leaveEmpSelect").innerHTML = state.employees.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join("");
+        document.getElementById("noticesList").innerHTML = state.notices.map(n => {
+          const emp = state.employees.find(e => String(e.id) === String(n.empId));
+          return `<div style="padding:10px;border:1px solid var(--border);border-radius:10px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <b>${esc(n.title)}</b>
+              <div style="display:flex;gap:6px;">
+                <span class="badge b-blue">${esc(n.type)}</span>
+                <button class="btn btn-outline btn-sm" onclick="window.__ems.noticePdf(${n.id})">PDF</button>
+                <button class="btn btn-danger btn-sm" onclick="window.__ems.delNotice(${n.id})">✕</button>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);">${esc(n.date)} ${emp ? "• " + esc(emp.name) : "• সকল কর্মী"}</div>
+            <div style="font-size:12px;margin-top:4px;">${esc(n.body)}</div>
+          </div>`;
+        }).join("") || `<div style="color:var(--muted);font-size:12px;">কোনো নোটিশ নেই</div>`;
+
+        document.getElementById("leavesList").innerHTML = state.leaves.map(l => {
+          const emp = state.employees.find(e => e.id === l.empId);
+          return `<div style="padding:10px;border:1px solid var(--border);border-radius:10px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <b>${esc(emp ? emp.name : "কর্মী")}</b>
+              <div style="display:flex;gap:6px;">
+                <span class="badge ${l.status === "অনুমোদিত" ? "b-green" : "b-amber"}">${esc(l.status)}</span>
+                ${l.status !== "অনুমোদিত" ? `<button class="btn btn-green btn-sm" onclick="window.__ems.approveLeave(${l.id})">অনুমোদন</button>` : ""}
+              </div>
+            </div>
+            <div style="font-size:12px;">${esc(l.type)} • ${esc(l.from)} → ${esc(l.to)}</div>
+            <div style="font-size:12px;color:var(--muted);">${esc(l.reason)}</div>
+          </div>`;
+        }).join("") || `<div style="color:var(--muted);font-size:12px;">কোনো ছুটির আবেদন নেই</div>`;
+      }
+
+      function renderUsers() {
+        document.getElementById("uPermChecks").innerHTML = TABS.map(t =>
+          `<label class="chip-toggle"><input type="checkbox" class="u-perm" value="${t.id}" checked /> ${t.label}</label>`
+        ).join("");
+        document.getElementById("usersTableBody").innerHTML = state.users.map(u => `<tr>
+          <td><b>${esc(u.name)}</b><div style="font-size:11px;color:var(--muted);">${esc(u.username)}</div></td>
+          <td><span class="badge b-blue">${esc(u.role)}</span></td>
+          <td style="font-size:11px;">${(u.permissions || []).join(", ")}</td>
+          <td>${u.username !== "admin" ? `<button class="btn btn-danger btn-sm" onclick="window.__ems.delUser(${u.id})">ডিলিট</button>` : "-"}</td>
+        </tr>`).join("");
+      }
+
+      function renderSettings() {
+        document.getElementById("setMgmtPhone").value = state.settings.mgmtPhone || "";
+        document.getElementById("setMgmtEmail").value = state.settings.mgmtEmail || "";
+        document.getElementById("setOtMultiplier").value = getOtMultiplier();
+        document.getElementById("lastBackupText").textContent = state.settings.lastBackup || "নেওয়া হয়নি";
+        document.getElementById("cloudSyncEnabledToggle").checked = Boolean(state.settings.cloudSyncEnabled);
+        document.getElementById("cloudConfigInput").value = state.settings.firebaseConfigJson || "";
+        document.getElementById("cloudAppIdInput").value = state.settings.cloudAppId || "shahjalal-diagnostic-sdc";
+        document.getElementById("cloudLastSyncText").textContent = "সর্বশেষ সিঙ্ক: " + (state.settings.lastCloudSync || "হয়নি");
+        const pill = document.getElementById("cloudSyncPill");
+        if (pill) {
+          if (state.settings.cloudSyncEnabled && state.settings.firebaseConfigJson) {
+            pill.textContent = "Live Cloud"; pill.className = "pill pill-live";
+          } else {
+            pill.textContent = "Offline / Local"; pill.className = "pill";
+          }
+        }
+      }
+
+      function renderProfileModal() {
+        const emp = state.employees.find(e => e.id === activeProfileEmpId);
+        if (!emp) return;
+        document.getElementById("profileModalTitle").textContent = `প্রোফাইল আর্কাইভ — ${emp.name}`;
+        document.querySelectorAll("[data-ptab]").forEach(b => {
+          b.className = `btn btn-sm ${b.getAttribute("data-ptab") === activeProfileTab ? "btn-primary" : "btn-outline"}`;
+        });
+        const box = document.getElementById("profileBody");
+        if (activeProfileTab === "overview") {
+          const p = calcMonthPayroll(emp, monthStr());
+          const ann = calcAnnualPayroll(emp, monthStr().slice(0, 4));
+          box.innerHTML = `<div style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;">
+            <div style="display:flex;gap:14px;align-items:center;">${avatarHtml(emp, true)}<div><h3 style="font-size:18px;">${esc(emp.name)}</h3><div style="font-size:13px;color:var(--muted);">${esc(emp.role)} • ${esc(emp.dept)} • ${esc(emp.phone)}</div><div style="font-size:12px;color:var(--muted);">${emp.email ? "✉️ " + esc(emp.email) + " " : ""}${emp.address ? "📍 " + esc(emp.address) : ""}</div></div></div>
+            <div style="display:flex;gap:6px;"><button type="button" class="btn btn-primary btn-sm" onclick="window.__ems.openShiftBox(${emp.id})">শিফট বক্স</button><button type="button" class="btn btn-green btn-sm" onclick="window.__ems.openWa(${emp.id})">WhatsApp</button></div>
+          </div>
+          <div class="custom-summary-grid">
+            <div class="custom-stat"><div class="kpi-label">মূল বেতন</div><div style="font-size:17px;font-weight:800;">${money(p.salary)}</div></div>
+            <div class="custom-stat"><div class="kpi-label">মাসিক ভাতা</div><div style="font-size:17px;font-weight:800;color:var(--blue);">+ ${money(p.allowanceTotal)}</div></div>
+            <div class="custom-stat"><div class="kpi-label">বোনাস</div><div style="font-size:17px;font-weight:800;color:var(--green);">+ ${money(p.bonusTotal)}</div></div>
+            <div class="custom-stat"><div class="kpi-label">ওভারটাইম (${fmtHoursMinsBn(p.overtimeMinutes)})</div><div style="font-size:17px;font-weight:800;color:var(--purple);">+ ${money(p.overtimePay)}</div></div>
+            <div class="custom-stat"><div class="kpi-label">মাসিক নিট</div><div style="font-size:17px;font-weight:800;color:var(--primary-dark);">${money(p.netSalary)}</div></div>
+            <div class="custom-stat"><div class="kpi-label">বাৎসরিক নিট</div><div style="font-size:17px;font-weight:800;">${money(ann.net)}</div></div>
+          </div>`;
+        } else if (activeProfileTab === "docs") {
+          const docs = emp.documents || [];
+          box.innerHTML = `<div class="form-group"><label class="form-label">সিভি / ছুটি / PDF / Word / ছবি আপলোড</label><input type="file" id="profDocInput" accept=".pdf,.doc,.docx,image/*" class="form-control" /></div>` +
+            (docs.map(d => `<div style="padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span><b>${esc(d.title || d.fileName)}</b> (${esc(d.date)})</span><div style="display:flex;gap:6px;"><a class="btn btn-outline btn-sm" href="${d.data}" download="${esc(d.fileName)}">ডাউনলোড</a><button type="button" class="btn btn-danger btn-sm" onclick="window.__ems.delDoc(${d.id})">মুছুন</button></div></div>`).join("") || `<div style="color:var(--muted);">কোনো নথি নেই</div>`);
+          document.getElementById("profDocInput")?.addEventListener("change", async ev => {
+            const f = ev.target.files[0]; if (!f) return;
+            try {
+              const att = await readFileAttachment(f);
+              emp.documents = emp.documents || [];
+              emp.documents.push(Object.assign({ title: f.name }, att));
+              await saveState({ snapshot: true }); renderProfileModal(); showToast("নথি সংরক্ষিত হয়েছে!");
+            } catch (_) { showToast("ফাইলটি ২.৫ MB-এর বেশি বা পড়া যাচ্ছে না।", "err"); }
+          });
+        } else {
+          const list = state.notices.filter(n => !n.empId || String(n.empId) === String(emp.id));
+          box.innerHTML = list.map(n => `<div style="padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;"><b>${esc(n.title)}</b> <span class="badge b-blue">${esc(n.type)}</span><div style="font-size:12px;">${esc(n.body)}</div></div>`).join("") || `<div style="color:var(--muted);">কোনো নোটিশ নেই</div>`;
+        }
+      }
+
+      window.__ems = {
+        openShiftBox(empId) {
+          const emp = state.employees.find(e => e.id === empId); if (!emp) return;
+          document.getElementById("shiftEmpId").value = empId;
+          document.getElementById("shiftModalTitle").textContent = `${emp.name} — আলাদা শিফট টাইম সেটআপ`;
+          const grid = document.getElementById("shiftCfgGrid");
+          grid.innerHTML = [1, 2, 3, 4, 5].map(s => {
+            const c = getShiftCfg(emp, s);
+            return `<div class="shift-cfg-card ${c.active ? "active" : ""}" id="sc_card_${s}">
+              <div class="shift-cfg-head">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox" id="sc_act_${s}" ${c.active ? "checked" : ""} />
+                  <span>শিফট ${toBnDigits(s)}</span>
+                </label>
+                <span id="sc_dur_${s}" style="font-size:11px;color:var(--primary-dark);"></span>
+              </div>
+              <div class="shift-cfg-times">
+                <input type="time" id="sc_st_${s}" class="form-control" style="padding:5px;" value="${c.start}" />
+                <span>—</span>
+                <input type="time" id="sc_en_${s}" class="form-control" style="padding:5px;" value="${c.end}" />
+              </div>
+            </div>`;
+          }).join("");
+          for (let s = 1; s <= 5; s++) {
+            document.getElementById(`sc_act_${s}`).addEventListener("change", updateShiftCfgPreview);
+            document.getElementById(`sc_st_${s}`).addEventListener("change", updateShiftCfgPreview);
+            document.getElementById(`sc_en_${s}`).addEventListener("change", updateShiftCfgPreview);
+          }
+          updateShiftCfgPreview();
+          openModal("shiftModal");
+        },
+        setShift(dStr, empId, s, code) {
+          const emp = state.employees.find(e => e.id === empId);
+          const dur = emp ? (getShiftDurationMin(emp, s) || 120) : 120;
+          const rec = ensureAttRec(dStr, empId);
+          rec.shifts[s] = code;
+          if ((code === "NPL" || code === "A") && (!rec.shiftMinutes[s] || rec.shiftMinutes[s] === 0)) rec.shiftMinutes[s] = dur;
+          if (code === "P" || code === "PL") rec.shiftMinutes[s] = 0;
+          saveState(); renderAttendance();
+        },
+        setShiftMin(dStr, empId, s, val) {
+          const emp = state.employees.find(e => e.id === empId);
+          const dur = emp ? (getShiftDurationMin(emp, s) || 120) : 120;
+          const rec = ensureAttRec(dStr, empId);
+          rec.shiftMinutes[s] = Math.max(0, Math.min(dur, Number(val) || 0));
+          saveState(); renderAttendance();
+        },
+        setExtraMin(dStr, empId, val) {
+          const rec = ensureAttRec(dStr, empId);
+          rec.extraAbsentMinutes = Math.max(0, Number(val) || 0);
+          saveState(); renderAttendance();
+        },
+        setOvertimeMin(dStr, empId, val) {
+          const rec = ensureAttRec(dStr, empId);
+          rec.overtimeMinutes = Math.max(0, Number(val) || 0);
+          saveState(); renderAttendance();
+        },
+        viewProfile(id) { activeProfileEmpId = id; activeProfileTab = "overview"; renderProfileModal(); openModal("profileModal"); },
+        delDoc(docId) {
+          const emp = state.employees.find(e => e.id === activeProfileEmpId);
+          if (!emp) return;
+          emp.documents = (emp.documents || []).filter(d => String(d.id) !== String(docId));
+          saveState({ snapshot: true }); renderProfileModal();
+        },
+        openCvPdf(id) {
+          const emp = state.employees.find(e => e.id === id); if (!emp) return;
+          activeProfileEmpId = emp.id;
+          document.getElementById("printModalTitle").textContent = `সিভি PDF (A4) — ${emp.name}`;
+          document.getElementById("printArea").innerHTML = buildCvSheetHtml(emp);
+          openModal("printModal");
+        },
+        openWa(id) {
+          const emp = state.employees.find(e => e.id === id); if (!emp) return;
+          document.getElementById("waEmpId").value = emp.id;
+          document.getElementById("waPhone").value = emp.phone || "";
+          document.getElementById("waTemplate").value = "general";
+          document.getElementById("waMessage").value = `আসসালামু আলাইকুম ${emp.name},\nশাহজালাল ডায়াগনস্টিক সেন্টার থেকে শুভেচ্ছা।`;
+          openModal("waModal");
+        },
+        editEmp(id) {
+          const e = state.employees.find(x => x.id === id); if (!e) return;
+          document.getElementById("empModalTitle").textContent = "কর্মচারী এডিট";
+          document.getElementById("empId").value = e.id;
+          document.getElementById("empName").value = e.name;
+          document.getElementById("empRole").value = e.role;
+          document.getElementById("empDept").value = e.dept;
+          document.getElementById("empPhone").value = e.phone;
+          document.getElementById("empEmail").value = e.email || "";
+          document.getElementById("empAddress").value = e.address || "";
+          document.getElementById("empSalary").value = e.salary;
+          document.getElementById("empJoinDate").value = e.joinDate || todayStr();
+          document.getElementById("empStatus").value = e.status;
+          const al = e.allowances || {};
+          document.getElementById("empAllowMedical").value = al.medical || 0;
+          document.getElementById("empAllowTransport").value = al.transport || 0;
+          document.getElementById("empAllowHousing").value = al.housing || 0;
+          document.getElementById("empAllowSpecial").value = al.special || 0;
+          document.getElementById("empAllowIncentive").value = al.incentive || 0;
+          document.getElementById("empBonusName").value = e.bonusName || "";
+          document.getElementById("empBonusAmount").value = e.bonusAmount || 0;
+          document.getElementById("empOtherDeduction").value = e.otherDeduction || 0;
+          tempPhoto = e.photo || "";
+          document.getElementById("empPhotoPreview").innerHTML = tempPhoto ? `<img src="${tempPhoto}" class="avatar avatar-1in" />` : "";
+          openModal("empModal");
+        },
+        deleteEmp(id) {
+          state.employees = state.employees.filter(e => e.id !== id);
+          saveState({ snapshot: true }); renderEmployees(); renderDashboard();
+          showToast("কর্মচারী মুছে ফেলা হয়েছে।");
+        },
+        delBonus(id) {
+          state.bonuses = (state.bonuses || []).filter(b => b.id !== id);
+          saveState({ snapshot: true }); renderPayroll(); renderDashboard();
+          showToast("বোনাস এন্ট্রি মুছে ফেলা হয়েছে।");
+        },
+        paySlip(id, mKey) {
+          const e = state.employees.find(x => x.id === id); if (!e) return;
+          activeProfileEmpId = e.id;
+          const p = calcMonthPayroll(e, mKey);
+          const concise = getConciseAttendanceSummary(e.id, "monthly", mKey);
+          const bTitle = (p.bonusTitles && p.bonusTitles.length) ? ` (${p.bonusTitles.join(", ")})` : "";
+          document.getElementById("printModalTitle").textContent = `মাসিক বেতন স্লিপ — ${e.name} (${mKey})`;
+          document.getElementById("printArea").innerHTML = `<div class="cv-sheet"><div class="cv-header"><div><h2>শাহজালাল ডায়াগনস্টিক সেন্টার</h2><p style="font-size:12px;">মাসিক বেতন, ভাতা, বোনাস ও ওভারটাইম স্লিপ (${esc(mKey)})</p></div>${getLogoHtml("print")}</div><table><tbody><tr><td>কর্মচারী</td><td><b>${esc(e.name)}</b></td><td>মূল বেতন</td><td>${money(p.salary)}</td></tr><tr><td>মোট ভাতা</td><td>+ ${money(p.allowanceTotal)}</td><td>বোনাস${esc(bTitle)}</td><td>+ ${money(p.bonusTotal)}</td></tr><tr><td>ওভারটাইম (${fmtHoursMinsBn(p.overtimeMinutes)})</td><td>+ ${money(p.overtimePay)}</td><td>অটো কর্তন</td><td style="color:var(--red);">− ${money(p.totalDeduction)}</td></tr><tr><td>উপস্থিতি (সংক্ষিপ্ত)</td><td style="font-size:11px;">${esc(concise)}</td><td><b>মাসিক নিট</b></td><td><b>${money(p.netSalary)}</b></td></tr></tbody></table></div>`;
+          openModal("printModal");
+        },
+        annualSlip(id, yKey) {
+          const e = state.employees.find(x => x.id === id); if (!e) return;
+          activeProfileEmpId = e.id;
+          const ann = calcAnnualPayroll(e, yKey);
+          document.getElementById("printModalTitle").textContent = `বাৎসরিক বেতন বিবরণী — ${e.name} (${yKey})`;
+          document.getElementById("printArea").innerHTML = `<div class="cv-sheet"><div class="cv-header"><div><h2>শাহজালাল ডায়াগনস্টিক সেন্টার</h2><p style="font-size:12px;">বাৎসরিক বিবরণী • ${esc(e.name)} • ${esc(yKey)}</p></div>${getLogoHtml("print")}</div><table><tbody><tr><td>মোট ভাতা</td><td>+ ${money(ann.allowances)}</td><td>মোট বোনাস</td><td>+ ${money(ann.bonuses)}</td></tr><tr><td>মোট ওভারটাইম (${fmtHoursMinsBn(ann.otMinutes)})</td><td>+ ${money(ann.overtimePay)}</td><td>মোট কর্তন</td><td style="color:var(--red);">− ${money(ann.deductions)}</td></tr><tr><td colspan="2"><b>বাৎসরিক নিট</b></td><td colspan="2"><b>${money(ann.net)}</b></td></tr></tbody></table></div>`;
+          openModal("printModal");
+        },
+        noticePdf(id) {
+          const n = state.notices.find(x => x.id === id); if (!n) return;
+          document.getElementById("printModalTitle").textContent = `নোটিশ PDF — ${n.title}`;
+          document.getElementById("printArea").innerHTML = `<div class="cv-sheet"><div class="cv-header"><div><h2>শাহজালাল ডায়াগনস্টিক সেন্টার</h2><p style="font-size:12px;">${esc(n.type)} • ${esc(n.date)}</p></div>${getLogoHtml("print")}</div><div class="cv-sec">${esc(n.title)}</div><div style="white-space:pre-line;">${esc(n.body)}</div></div>`;
+          openModal("printModal");
+        },
+        delNotice(id) { state.notices = state.notices.filter(n => n.id !== id); saveState({ snapshot: true }); renderNoticesAndLeaves(); },
+        approveLeave(id) {
+          const l = state.leaves.find(x => x.id === id); if (!l) return;
+          l.status = "অনুমোদিত"; saveState({ snapshot: true }); renderNoticesAndLeaves();
+        },
+        delUser(id) { state.users = state.users.filter(u => u.id !== id); saveState({ snapshot: true }); renderUsers(); }
+      };
+
+      function bindEvents() {
+        document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.getAttribute("data-close"))));
+        document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchTab(b.getAttribute("data-tab"))));
+        document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+          document.getElementById("sidebar").classList.toggle("open");
+          document.getElementById("sidebarOverlay").classList.toggle("hidden");
+        });
+        document.getElementById("sidebarOverlay").addEventListener("click", () => {
+          document.getElementById("sidebar").classList.remove("open");
+          document.getElementById("sidebarOverlay").classList.add("hidden");
+        });
+        document.getElementById("toggleLoginPw").addEventListener("click", () => {
+          const inp = document.getElementById("loginPass");
+          inp.type = inp.type === "password" ? "text" : "password";
+        });
+        document.getElementById("loginForm").addEventListener("submit", e => {
+          e.preventDefault();
+          const u = document.getElementById("loginUser").value.trim();
+          const p = document.getElementById("loginPass").value;
+          const found = state.users.find(x => x.username === u && x.password === p);
+          if (!found) { document.getElementById("loginError").textContent = "ভুল ইউজারনেম বা পাসওয়ার্ড!"; return; }
+          currentUser = found;
+          try { sessionStorage.setItem(SESSION_KEY, String(found.id)); } catch (_) {}
+          document.getElementById("loginScreen").classList.add("hidden");
+          document.getElementById("appShell").classList.remove("hidden");
+          document.getElementById("currentUserPill").textContent = `${found.name} (${found.role})`;
+          applyPermissions(); switchTab(activeTab);
+        });
+        const logout = () => {
+          currentUser = null;
+          try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+          document.getElementById("appShell").classList.add("hidden");
+          document.getElementById("loginScreen").classList.remove("hidden");
+        };
+        document.getElementById("sidebarLogoutBtn").addEventListener("click", logout);
+        document.getElementById("topLogoutBtn").addEventListener("click", logout);
+        document.getElementById("dashGoAttBtn").addEventListener("click", () => switchTab("attendance"));
+
+        const openNewEmp = () => {
+          document.getElementById("empModalTitle").textContent = "নতুন কর্মচারী যোগ করুন";
+          document.getElementById("empForm").reset();
+          document.getElementById("empId").value = "";
+          document.getElementById("empJoinDate").value = todayStr();
+          tempPhoto = ""; document.getElementById("empPhotoPreview").innerHTML = "";
+          openModal("empModal");
+        };
+        document.getElementById("topAddEmpBtn").addEventListener("click", openNewEmp);
+        document.getElementById("empTabAddBtn").addEventListener("click", openNewEmp);
+        document.getElementById("empPhotoInput").addEventListener("change", async e => {
+          const f = e.target.files[0]; if (!f) return;
+          try { tempPhoto = await compressPhoto(f); document.getElementById("empPhotoPreview").innerHTML = `<img src="${tempPhoto}" class="avatar avatar-1in" />`; }
+          catch (_) { showToast("ছবি প্রসেস করা যায়নি।", "err"); }
+        });
+
+        document.getElementById("empForm").addEventListener("submit", async e => {
+          e.preventDefault();
+          const idVal = Number(document.getElementById("empId").value) || 0;
+          const isNew = !idVal;
+          const payload = {
+            id: idVal || Date.now(),
+            name: document.getElementById("empName").value.trim(),
+            role: document.getElementById("empRole").value.trim(),
+            dept: document.getElementById("empDept").value,
+            phone: document.getElementById("empPhone").value.trim(),
+            email: document.getElementById("empEmail").value.trim(),
+            address: document.getElementById("empAddress").value.trim(),
+            salary: Number(document.getElementById("empSalary").value) || 0,
+            joinDate: document.getElementById("empJoinDate").value || todayStr(),
+            status: document.getElementById("empStatus").value,
+            photo: tempPhoto,
+            shiftConfig: defaultShiftConfig(),
+            allowances: {
+              medical: Number(document.getElementById("empAllowMedical").value) || 0,
+              transport: Number(document.getElementById("empAllowTransport").value) || 0,
+              housing: Number(document.getElementById("empAllowHousing").value) || 0,
+              special: Number(document.getElementById("empAllowSpecial").value) || 0,
+              bonus: 0,
+              incentive: Number(document.getElementById("empAllowIncentive").value) || 0
+            },
+            bonusName: document.getElementById("empBonusName").value.trim(),
+            bonusAmount: parseNum(document.getElementById("empBonusAmount").value),
+            otherDeduction: parseNum(document.getElementById("empOtherDeduction").value),
+            documents: [], leaveAttachments: []
+          };
+          const idx = state.employees.findIndex(x => x.id === idVal);
+          if (idx >= 0) {
+            payload.documents = state.employees[idx].documents || [];
+            payload.leaveAttachments = state.employees[idx].leaveAttachments || [];
+            payload.shiftConfig = state.employees[idx].shiftConfig || defaultShiftConfig();
+            state.employees[idx] = payload;
+          } else state.employees.push(payload);
+          await saveState({ snapshot: true });
+          closeModal("empModal"); renderEmployees(); renderDashboard();
+          showToast("কর্মচারী সংরক্ষিত হয়েছে!");
+          if (isNew) {
+            window.__ems.openShiftBox(payload.id);
+          }
+        });
+
+        document.getElementById("saveShiftCfgBtn").addEventListener("click", async () => {
+          const empId = Number(document.getElementById("shiftEmpId").value);
+          const emp = state.employees.find(e => e.id === empId); if (!emp) return;
+          const cfg = {};
+          for (let s = 1; s <= 5; s++) {
+            cfg[s] = {
+              active: document.getElementById(`sc_act_${s}`).checked,
+              start: document.getElementById(`sc_st_${s}`).value,
+              end: document.getElementById(`sc_en_${s}`).value
+            };
+          }
+          emp.shiftConfig = cfg;
+          await saveState({ snapshot: true });
+          closeModal("shiftModal");
+          renderEmployees();
+          if (activeTab === "attendance") renderAttendance();
+          if (activeTab === "payroll") renderPayroll();
+          showToast(`${emp.name}-এর শিফট টাইম সংরক্ষিত হয়েছে!`);
+        });
+
+        document.getElementById("waTemplate").addEventListener("change", () => {
+          const emp = state.employees.find(x => String(x.id) === String(document.getElementById("waEmpId").value));
+          const name = emp ? emp.name : "";
+          const t = document.getElementById("waTemplate").value;
+          if (t === "attendance") document.getElementById("waMessage").value = `প্রিয় ${name}, আপনার আজকের উপস্থিতি: ${getConciseAttendanceSummary(emp ? emp.id : 0, "daily", todayStr())}। ধন্যবাদ — শাহজালাল ডায়াগনস্টিক সেন্টার।`;
+          else if (t === "salary") document.getElementById("waMessage").value = `প্রিয় ${name}, আপনার চলতি মাসের বেতন হিসাব আপডেট করা হয়েছে। বিস্তারিত জানতে অফিসে যোগাযোগ করুন।`;
+          else document.getElementById("waMessage").value = `আসসালামু আলাইকুম ${name},\nশাহজালাল ডায়াগনস্টিক সেন্টার থেকে শুভেচ্ছা।`;
+        });
+        document.getElementById("waForm").addEventListener("submit", e => {
+          e.preventDefault();
+          const ph = formatBDPhone(document.getElementById("waPhone").value);
+          window.open(`https://wa.me/${ph}?text=${encodeURIComponent(document.getElementById("waMessage").value.trim())}`, "_blank", "noopener");
+          closeModal("waModal");
+        });
+
+        document.getElementById("bonusLedgerForm").addEventListener("submit", async e => {
+          e.preventDefault();
+          const empId = Number(document.getElementById("bonusEmpSelect").value);
+          const title = document.getElementById("bonusTitleInput").value.trim();
+          const amount = parseNum(document.getElementById("bonusAmountInput").value);
+          const date = document.getElementById("bonusDateInput").value || todayStr();
+          if (!empId || !title) return;
+          state.bonuses = state.bonuses || [];
+          state.bonuses.unshift({ id: Date.now(), empId, title, amount, date });
+          await saveState({ snapshot: true });
+          document.getElementById("bonusTitleInput").value = "";
+          document.getElementById("bonusAmountInput").value = "";
+          renderPayroll(); renderDashboard();
+          showToast("বোনাস (বেতনের বাইরে) যুক্ত হয়েছে!");
+        });
+
+        document.getElementById("empSearch").addEventListener("input", renderEmployees);
+        document.getElementById("empDeptFilter").addEventListener("change", renderEmployees);
+        document.getElementById("attDate").addEventListener("change", renderAttendance);
+        document.getElementById("payrollMonth").addEventListener("change", renderPayroll);
+        document.getElementById("payrollYear").addEventListener("change", renderPayroll);
+        ["customSalaryEmp", "customSalaryDept", "customSalaryStatus", "customRangeFrom", "customRangeTo"].forEach(id => {
+          document.getElementById(id)?.addEventListener("change", renderPayroll);
+        });
+
+        const openMgmtReport = period => {
+          const labelMap = { daily: "দৈনিক ম্যানেজমেন্ট রিপোর্ট (A4)", monthly: "মাসিক ম্যানেজমেন্ট রিপোর্ট (A4)", yearly: "বাৎসরিক ম্যানেজমেন্ট রিপোর্ট (A4)" };
+          document.getElementById("printModalTitle").textContent = labelMap[period] || labelMap.daily;
+          document.getElementById("printArea").innerHTML = buildManagementReportHtml(period);
+          openModal("printModal");
+        };
+        document.getElementById("dashReportPdfBtn").addEventListener("click", () => openMgmtReport("daily"));
+        document.getElementById("dashMonthlyPdfBtn").addEventListener("click", () => openMgmtReport("monthly"));
+        document.getElementById("dashYearlyPdfBtn").addEventListener("click", () => openMgmtReport("yearly"));
+        document.getElementById("attReportPdfBtn").addEventListener("click", () => openMgmtReport("daily"));
+        document.getElementById("payrollAnnualPdfBtn").addEventListener("click", () => openMgmtReport("yearly"));
+        document.getElementById("dashReportWordBtn").addEventListener("click", () => downloadWordDoc(`management-report-${todayStr()}.doc`, buildManagementReportHtml("monthly")));
+        document.getElementById("dashReportCsvBtn").addEventListener("click", () => {
+          const mKey = document.getElementById("payrollMonth").value || monthStr();
+          const rows = [["ID", "Name", "Dept", "AttendanceSummary", "OvertimeMin", "OvertimePay", "Base", "Allowances", "Bonus", "Deduction", "Net"]];
+          state.employees.forEach(e => {
+            const p = calcMonthPayroll(e, mKey);
+            rows.push([e.id, e.name, e.dept, getConciseAttendanceSummary(e.id, "monthly", mKey), p.overtimeMinutes, p.overtimePay.toFixed(2), p.salary, p.allowanceTotal, p.bonusTotal, p.totalDeduction.toFixed(2), p.netSalary.toFixed(2)]);
+          });
+          const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+          const blob = new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob); const a = document.createElement("a");
+          a.href = url; a.download = `management-report-${mKey}.csv`; a.click(); URL.revokeObjectURL(url);
+        });
+
+        document.getElementById("customSalaryPdfBtn").addEventListener("click", () => {
+          const mKey = document.getElementById("payrollMonth").value || monthStr();
+          const yKey = document.getElementById("payrollYear").value || mKey.slice(0, 4);
+          document.getElementById("printModalTitle").textContent = "কাস্টমাইজ বেতন রিপোর্ট (A4)";
+          document.getElementById("printArea").innerHTML = buildCustomSalaryHtml(mKey, yKey);
+          openModal("printModal");
+        });
+        document.getElementById("customSalaryWordBtn").addEventListener("click", () => {
+          const mKey = document.getElementById("payrollMonth").value || monthStr();
+          const yKey = document.getElementById("payrollYear").value || mKey.slice(0, 4);
+          downloadWordDoc(`custom-salary-${todayStr()}.doc`, buildCustomSalaryHtml(mKey, yKey));
+        });
+        document.getElementById("customSalaryCsvBtn").addEventListener("click", () => {
+          const mKey = document.getElementById("payrollMonth").value || monthStr();
+          const yKey = document.getElementById("payrollYear").value || mKey.slice(0, 4);
+          const rows = getFilteredCustomSalaryRows(mKey, yKey);
+          const csvRows = [["Employee", "Dept", "From", "To", "Days", "Basic", "Allowances", "Bonus", "Overtime", "Deduction", "Net", "Annual"]];
+          rows.forEach(r => csvRows.push([r.emp.name, r.emp.dept, r.fromStr, r.toStr, r.days, r.basic.toFixed(2), r.allowanceBox.toFixed(2), r.bonusBox.toFixed(2), r.overtime.toFixed(2), (r.deduction + r.otherDed).toFixed(2), r.netMonthly.toFixed(2), r.annualTotal.toFixed(2)]));
+          const csv = csvRows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+          const blob = new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob); const a = document.createElement("a");
+          a.href = url; a.download = `custom-salary-${todayStr()}.csv`; a.click(); URL.revokeObjectURL(url);
+        });
+
+        document.getElementById("markAllPBtn").addEventListener("click", async () => {
+          const dStr = document.getElementById("attDate").value || todayStr();
+          state.attendance[dStr] = state.attendance[dStr] || {};
+          state.employees.forEach(e => {
+            const oldOt = state.attendance[dStr][e.id] ? (Number(state.attendance[dStr][e.id].overtimeMinutes) || 0) : 0;
+            state.attendance[dStr][e.id] = {
+              shifts: { 1: "P", 2: "P", 3: "P", 4: "P", 5: "P" },
+              shiftMinutes: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+              extraAbsentMinutes: 0, overtimeMinutes: oldOt
+            };
+          });
+          await saveState(); renderAttendance();
+          showToast("সকলকে উপস্থিত (P) মার্ক করা হয়েছে।");
+        });
+
+        document.getElementById("noticeForm").addEventListener("submit", async e => {
+          e.preventDefault();
+          const f = document.getElementById("noticeFileInput").files[0];
+          const atts = [];
+          if (f) { try { atts.push(await readFileAttachment(f)); } catch (_) { showToast("ফাইল সংযুক্ত করা যায়নি।", "err"); } }
+          state.notices.unshift({
+            id: Date.now(), empId: Number(document.getElementById("noticeEmpSelect").value) || null,
+            type: document.getElementById("noticeType").value,
+            title: document.getElementById("noticeTitle").value.trim(),
+            body: document.getElementById("noticeBody").value.trim(),
+            date: todayStr(), attachments: atts
+          });
+          await saveState({ snapshot: true }); e.target.reset(); renderNoticesAndLeaves();
+          showToast("নোটিশ সংরক্ষিত হয়েছে!");
+        });
+
+        document.getElementById("leaveForm").addEventListener("submit", async e => {
+          e.preventDefault();
+          const empId = Number(document.getElementById("leaveEmpSelect").value);
+          const f = document.getElementById("leaveFileInput").files[0];
+          let att = null;
+          if (f) { try { att = await readFileAttachment(f); } catch (_) { showToast("ফাইল সংযুক্ত করা যায়নি।", "err"); } }
+          state.leaves.unshift({
+            id: Date.now(), empId, type: document.getElementById("leaveType").value,
+            from: document.getElementById("leaveFrom").value, to: document.getElementById("leaveTo").value,
+            reason: document.getElementById("leaveReason").value.trim(), status: "অপেক্ষমান", attachment: att
+          });
+          await saveState({ snapshot: true }); e.target.reset(); renderNoticesAndLeaves();
+          showToast("ছুটির আবেদন জমা হয়েছে!");
+        });
+
+        document.getElementById("userForm").addEventListener("submit", async e => {
+          e.preventDefault();
+          const perms = Array.from(document.querySelectorAll(".u-perm:checked")).map(c => c.value);
+          state.users.push({
+            id: Date.now(), name: document.getElementById("uName").value.trim(),
+            username: document.getElementById("uUsername").value.trim(),
+            password: document.getElementById("uPassword").value,
+            role: document.getElementById("uRole").value, permissions: perms
+          });
+          await saveState({ snapshot: true }); e.target.reset(); renderUsers();
+          showToast("ইউজার যুক্ত হয়েছে!");
+        });
+
+        document.getElementById("changePassForm").addEventListener("submit", async e => {
+          e.preventDefault(); if (!currentUser) return;
+          const u = state.users.find(x => x.id === currentUser.id);
+          if (!u || u.password !== document.getElementById("curPass").value) { showToast("বর্তমান পাসওয়ার্ড সঠিক নয়!", "err"); return; }
+          u.password = document.getElementById("newPass").value; currentUser.password = u.password;
+          await saveState({ snapshot: true }); e.target.reset(); showToast("পাসওয়ার্ড পরিবর্তন হয়েছে!");
+        });
+
+        document.getElementById("contactForm").addEventListener("submit", async e => {
+          e.preventDefault();
+          state.settings.mgmtPhone = document.getElementById("setMgmtPhone").value.trim();
+          state.settings.mgmtEmail = document.getElementById("setMgmtEmail").value.trim();
+          state.settings.otMultiplier = Math.max(0.5, Number(document.getElementById("setOtMultiplier").value) || 1.0);
+          await saveState({ snapshot: true }); renderSettings();
+          showToast("সেটিংস ও ওভারটাইম রেট সংরক্ষিত হয়েছে!");
+        });
+
+        document.getElementById("cloudConfigForm").addEventListener("submit", async e => {
+          e.preventDefault();
+          const raw = document.getElementById("cloudConfigInput").value.trim();
+          if (raw) { try { JSON.parse(raw); } catch (_) { showToast("সঠিক JSON দিন।", "err"); return; } }
+          state.settings.cloudSyncEnabled = document.getElementById("cloudSyncEnabledToggle").checked;
+          state.settings.firebaseConfigJson = raw;
+          state.settings.cloudAppId = (document.getElementById("cloudAppIdInput").value || "shahjalal-diagnostic-sdc").trim();
+          await saveState({ snapshot: true }); renderSettings(); showToast("ক্লাউড কনফিগ সংরক্ষিত হয়েছে!");
+        });
+        document.getElementById("clearCloudConfigBtn").addEventListener("click", async () => {
+          state.settings.cloudSyncEnabled = false; state.settings.firebaseConfigJson = "";
+          await saveState({ snapshot: true }); renderSettings(); showToast("ক্লাউড কনফিগ মুছে ফেলা হয়েছে।");
+        });
+
+        document.getElementById("backupJsonBtn").addEventListener("click", async () => {
+          state.settings.lastBackup = new Date().toLocaleString("bn-BD");
+          await saveState({ snapshot: true });
+          const blob = new Blob([wrapEnvelope(state)], { type: "application/json" });
+          const url = URL.createObjectURL(blob); const a = document.createElement("a");
+          a.href = url; a.download = `sdc-ems-v24-backup-${todayStr()}.json`; a.click(); URL.revokeObjectURL(url);
+          renderSettings(); showToast("Checksum-সহ JSON ব্যাকআপ ডাউনলোড হয়েছে!");
+        });
+        document.getElementById("restoreJsonInput").addEventListener("change", async e => {
+          const f = e.target.files[0]; if (!f) return;
+          try {
+            const restored = unwrapEnvelope(await f.text());
+            if (!restored) throw new Error("BAD_CHECKSUM");
+            state = restored; await saveState({ snapshot: true }); renderCurrentTab();
+            showToast("ব্যাকআপ রিস্টোর হয়েছে!");
+          } catch (_) { showToast("ব্যাকআপ ফাইলটি ক্ষতিগ্রস্ত!", "err"); }
+        });
+
+        const recoverSnap = async () => {
+          const snap = readFirstValidKey([KEY_SNAP, KEY_BACKUP]);
+          if (snap) { state = snap; await saveState(); renderCurrentTab(); showToast("স্ন্যাপশট রিকভার হয়েছে!"); }
+        };
+        document.getElementById("recoverSnapBtn").addEventListener("click", recoverSnap);
+        document.getElementById("bootRecoverSnapBtn").addEventListener("click", recoverSnap);
+        document.getElementById("bootSafeResetBtn").addEventListener("click", async () => {
+          state = defaultState(); await saveState({ snapshot: true }); location.reload();
+        });
+        document.getElementById("bootReloadBtn").addEventListener("click", () => location.reload());
+
+        document.getElementById("customLogoInput").addEventListener("change", async e => {
+          const f = e.target.files[0]; if (!f) return;
+          try { state.settings.customLogoData = (await readFileAttachment(f)).data; await saveState({ snapshot: true }); applyBrandLogos(); showToast("নতুন লোগো সংরক্ষিত হয়েছে!"); }
+          catch (_) { showToast("লোগো ফাইলটি ২.৫ MB-এর বেশি বা পড়া যাচ্ছে না।", "err"); }
+        });
+        document.getElementById("resetLogoBtn").addEventListener("click", async () => {
+          state.settings.customLogoData = ""; await saveState({ snapshot: true }); applyBrandLogos(); showToast("ডিফল্ট SVG লোগো পুনরুদ্ধার হয়েছে।");
+        });
+
+        document.querySelectorAll("[data-ptab]").forEach(b => b.addEventListener("click", () => {
+          activeProfileTab = b.getAttribute("data-ptab"); renderProfileModal();
+        }));
+        document.getElementById("profileCvPdfBtn").addEventListener("click", () => { if (activeProfileEmpId) window.__ems.openCvPdf(activeProfileEmpId); });
+        document.getElementById("profileWordBtn").addEventListener("click", () => {
+          const emp = state.employees.find(e => e.id === activeProfileEmpId);
+          if (emp) downloadWordDoc(`${emp.name}-CV.doc`, buildCvSheetHtml(emp));
+        });
+        document.getElementById("printWordBtn").addEventListener("click", () => {
+          downloadWordDoc(`${document.getElementById("printModalTitle").textContent || "Report"}.doc`, document.getElementById("printArea").innerHTML);
+        });
+        document.getElementById("doPrintBtn").addEventListener("click", () => window.print());
+        document.getElementById("payrollCsvBtn").addEventListener("click", () => {
+          const mKey = document.getElementById("payrollMonth").value || monthStr();
+          const rows = [["ID", "Name", "Dept", "Base", "Allowances", "Bonus", "OvertimeMin", "OvertimePay", "Deduction", "Net"]];
+          state.employees.forEach(e => {
+            const p = calcMonthPayroll(e, mKey);
+            rows.push([e.id, e.name, e.dept, p.salary, p.allowanceTotal, p.bonusTotal, p.overtimeMinutes, p.overtimePay.toFixed(2), p.totalDeduction.toFixed(2), p.netSalary.toFixed(2)]);
+          });
+          const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+          const blob = new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob); const a = document.createElement("a");
+          a.href = url; a.download = `payroll-${mKey}.csv`; a.click(); URL.revokeObjectURL(url);
+        });
+        document.getElementById("dashReportWaBtn").addEventListener("click", () => {
+          const phone = formatBDPhone(state.settings.mgmtPhone || "");
+          window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(buildDailyReportText())}` : `https://wa.me/?text=${encodeURIComponent(buildDailyReportText())}`, "_blank", "noopener");
+        });
+        document.getElementById("dashReportEmailBtn").addEventListener("click", () => {
+          window.location.href = `mailto:${encodeURIComponent(state.settings.mgmtEmail || "")}?subject=${encodeURIComponent("দৈনিক ম্যানেজমেন্ট রিপোর্ট — শাহজালাল ডায়াগনস্টিক সেন্টার")}&body=${encodeURIComponent(buildDailyReportText())}`;
+        });
+      }
+
+      async function boot() {
+        try {
+          state = await loadStateSafe();
+          await saveState({ snapshot: true });
+          const deptOpts = DEPTS.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+          document.getElementById("empDept").innerHTML = deptOpts;
+          document.getElementById("empDeptFilter").innerHTML = `<option value="ALL">সকল বিভাগ</option>` + deptOpts;
+          document.getElementById("attDate").value = todayStr();
+          document.getElementById("payrollMonth").value = monthStr();
+          document.getElementById("payrollYear").value = monthStr().slice(0, 4);
+          document.getElementById("customRangeFrom").value = monthStr() + "-01";
+          document.getElementById("customRangeTo").value = todayStr();
+          document.getElementById("todayLabel").textContent = new Date().toLocaleDateString("bn-BD", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+          applyBrandLogos(); bindEvents(); renderSettings();
+
+          let savedSession = null;
+          try { savedSession = sessionStorage.getItem(SESSION_KEY); } catch (_) {}
+          if (savedSession) {
+            const u = state.users.find(x => String(x.id) === String(savedSession));
+            if (u) {
+              currentUser = u;
+              document.getElementById("loginScreen").classList.add("hidden");
+              document.getElementById("appShell").classList.remove("hidden");
+              document.getElementById("currentUserPill").textContent = `${u.name} (${u.role})`;
+              applyPermissions(); switchTab(activeTab);
+            }
+          }
+        } catch (err) {
+          showBootError((err && err.message) ? err.message : "অজানা ত্রুটি");
+        }
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+      else boot();
+    })();
+  </script>
+</body>
+</html>
